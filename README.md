@@ -1,6 +1,6 @@
 # Assamese Tithi Calculator · অসমীয়া তিথি গণনা
 
-**Live site:** `https://<your-username>.github.io/<repo-name>/`
+**Live site:** `https://bidyutk9.github.io/assamese-tithi-calculator/`
 
 Enter the English date (and time) of a death. The calculator finds the tithi and the Assamese month, then gives the date of the same tithi in the same month for the next five years. It is meant for working out death anniversaries (shraddha).
 
