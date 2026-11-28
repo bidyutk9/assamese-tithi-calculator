@@ -16,6 +16,8 @@ h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
 .row{display:flex;gap:14px;flex-wrap:wrap}
 label{display:block;flex:1 1 160px;font-size:.92rem;color:var(--mute)}
+.fld{display:block;flex:2 1 260px;font-size:.92rem;color:var(--mute)}
+.dsel{display:grid;grid-template-columns:1fr 1.3fr 1.5fr;gap:6px}.dsel select{margin-top:4px}
 input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
 input:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
 button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var(--red-ink);background:var(--red);border:0;border-radius:4px;cursor:pointer}
@@ -40,9 +42,10 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
 
 <div class="panel">
   <div class="row">
-    <label><span data-k="lDate"></span><input type="text" id="d" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off"></label>
+    <div class="fld" role="group" aria-labelledby="lDateSp"><span id="lDateSp" data-k="lDate"></span>
+      <div class="dsel"><select id="dd" aria-label="Day"></select><select id="dm" aria-label="Month"></select><select id="dy" aria-label="Year"></select></div></div>
     <label><span data-k="lTime"></span><input type="time" id="t" value="12:00"></label>
-    <label><span data-k="lYear"></span><input type="number" id="y" min="1950" max="2100"></label>
+    <label><span data-k="lYear"></span><select id="y"></select></label>
   </div>
   <div class="row" style="margin-top:14px">
     <label><span data-k="lSys"></span>
@@ -215,11 +218,8 @@ const fmt = d => lang==="as"
 
 function run(){
   const out=document.getElementById("out"), X=tx();
-  const ds=document.getElementById("d").value.trim(), ts=document.getElementById("t").value||"12:00";
-  const pm=ds.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
-  const D=pm?+pm[1]:0, M=pm?+pm[2]:0, Y=pm?+pm[3]:0;
-  const chk=new Date(Date.UTC(Y,M-1,D));
-  if(!pm || chk.getUTCFullYear()!==Y || chk.getUTCMonth()!==M-1 || chk.getUTCDate()!==D){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
+  const ts=document.getElementById("t").value||"12:00";
+  const D=+document.getElementById("dd").value, M=+document.getElementById("dm").value, Y=+document.getElementById("dy").value;
   const [hh,mm]=ts.split(":").map(Number);
   const jd=toJD(Y,M,D,hh,mm);
   engine=document.getElementById("e").value||"ss";
@@ -249,19 +249,32 @@ function setLang(l){
   document.querySelectorAll("[data-k]").forEach(el=>{ el.textContent=tx()[el.dataset.k]; });
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
   document.title=tx().title;
+  if(typeof fillMonths==="function") fillMonths();
   run();
 }
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
-{ // default date = today (IST), shown as DD/MM/YYYY
-  const [ty,tm,td]=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}).split("-");
-  document.getElementById("d").value=`${td}/${tm}/${ty}`;
-  // auto-insert slashes while typing
-  document.getElementById("d").addEventListener("input",e=>{
-    const v=e.target.value.replace(/[^\d]/g,"").slice(0,8);
-    e.target.value=v.length>4?`${v.slice(0,2)}/${v.slice(2,4)}/${v.slice(4)}`:v.length>2?`${v.slice(0,2)}/${v.slice(2)}`:v;
-  });
+// ---------- dropdowns: date of death (DD-Mon-YYYY) and "show years from" ----------
+const EN_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=id=>document.getElementById(id), p2=n=>String(n).padStart(2,"0");
+const [ty,tm,td]=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}).split("-").map(Number);
+function fillDays(){
+  const n=new Date(Date.UTC(+$("dy").value,+$("dm").value,0)).getUTCDate(), cur=+$("dd").value||td;
+  $("dd").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${p2(i+1)}</option>`).join("");
+  $("dd").value=Math.min(cur,n);
 }
-document.getElementById("y").value=new Date().getFullYear()+1;
+function fillMonths(){
+  const cur=$("dm").value||tm;
+  $("dm").innerHTML=(lang==="as"?AS_MON:EN_MON).map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
+  $("dm").value=cur;
+}
+$("dy").innerHTML=Array.from({length:ty-1900+1},(_,i)=>ty-i).map(y=>`<option>${y}</option>`).join("");
+$("y").innerHTML=Array.from({length:2100-1950+1},(_,i)=>1950+i).map(y=>`<option>${y}</option>`).join("");
+$("dm").value=tm; $("dy").value=ty; fillMonths(); fillDays();   // default = today (IST)
+$("y").value=ty+1;
+$("dm").addEventListener("change",()=>{fillDays();run();});
+$("dy").addEventListener("change",()=>{fillDays();run();});
+$("dd").addEventListener("change",run);
+$("y").addEventListener("change",run);
 document.getElementById("s").addEventListener("change",run);
 document.getElementById("r").addEventListener("change",run);
 document.getElementById("e").addEventListener("change",run);
