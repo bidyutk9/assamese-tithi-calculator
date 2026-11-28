@@ -53,6 +53,13 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
       </select></label>
   </div>
   <div class="row" style="margin-top:14px">
+    <label><span data-k="lEng"></span>
+      <select id="e">
+        <option value="ss" data-k="eB"></option>
+        <option value="modern" data-k="eM"></option>
+      </select></label>
+  </div>
+  <div class="row" style="margin-top:14px">
     <label><span data-k="lRule"></span>
       <select id="r">
         <option value="aparahna" data-k="rA"></option>
@@ -78,10 +85,11 @@ const L={
   line:(p,t,m)=>`${p} ${t}, ${m} month`,
   meta:(d,a)=>`Tithi at the time of death, ${d}${a?" (in an adhik month, so the nija month is used)":""}`,
   ann:n=>`Anniversary ${n}`,twice:y=>`Two anniversaries fall in ${y}. A lunar year is about 11 days shorter than a calendar year, so the same lunar month can come in early January and again in late December. Both dates are correct and belong to different lunar years.`,
+  lEng:"Calculation method",eB:"Borkotoki style (traditional Surya Siddhanta)",eM:"Modern astronomical (Drik style)",
   lRule:"Which day to choose",rA:"Tithi in the afternoon (aparahna)",rS:"Tithi at sunrise",lSr:"Sunrise time (IST)",sun:"tithi at sunrise",
   none:"No match this year",aft:"tithi at aparahna (afternoon)",fb:"tithi not present in the afternoon; check with a priest",
   alt:d=>`the tithi also covers the afternoon of ${d}; ask your priest which day to keep`,
-  warn:"Dates come from astronomical formulas (Lahiri ayanamsa, IST). They can differ by a day from a printed Assamese panjika when a tithi starts or ends near the cut-off time. For the shraddha ceremony, confirm with your family priest or panjika.",
+  warn:"Dates are calculated with the method you chose (times in IST). They can differ by a day from a printed Assamese panjika when a tithi starts or ends near the cut-off time. For the shraddha ceremony, confirm with your family priest or panjika.",
   months:["Choit","Bohag","Jeth","Ahar","Xaon","Bhado","Ahin","Kati","Aghon","Puh","Magh","Phagun"],
   tithi:["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"],
   purn:"Purnima",amav:"Amavasya",xukla:"Xukla",krishna:"Krishna"},
@@ -93,10 +101,11 @@ const L={
   line:(p,t,m)=>`${m} মাহ, ${p}, ${t}`,
   meta:(d,a)=>`মৃত্যুৰ সময়ৰ তিথি, ${d}${a?" (অধিক মাহ, গতিকে নিজ মাহ লোৱা হ’ল)":""}`,
   ann:n=>`বাৰ্ষিকী ${asNum(n)}`,twice:y=>`${y} চনত দুটা বাৰ্ষিকী পৰিছে। চন্দ্ৰ বছৰ ইংৰাজী বছৰতকৈ প্ৰায় ১১ দিন চুটি, গতিকে একে চন্দ্ৰ মাহ জানুৱাৰীৰ আৰম্ভণিতো আৰু ডিচেম্বৰৰ শেষতো পৰিব পাৰে। দুয়োটা তাৰিখ শুদ্ধ আৰু বেলেগ বেলেগ চন্দ্ৰ বছৰৰ।`,
+  lEng:"গণনাৰ পদ্ধতি",eB:"বৰকটকী ধৰণ (পৰম্পৰাগত সূৰ্য সিদ্ধান্ত)",eM:"আধুনিক জ্যোতিৰ্বিজ্ঞান (দ্ৰিক ধৰণ)",
   lRule:"কোনটো দিন লোৱা হ’ব",rA:"আপৰাহ্ণত থকা তিথি",rS:"সূৰ্যোদয়ত থকা তিথি",lSr:"সূৰ্যোদয়ৰ সময় (IST)",sun:"সূৰ্যোদয়ত তিথি আছে",
   none:"এই বছৰত মিল নাই",aft:"আপৰাহ্ণত তিথি আছে",fb:"আপৰাহ্ণত তিথি নাই; পুৰোহিতৰ লগত নিশ্চিত কৰক",
   alt:d=>`তিথিটো ${d}ৰ আপৰাহ্ণতো আছে; কোনটো দিন ল’ব পুৰোহিতক সুধিব`,
-  warn:"তাৰিখবোৰ জ্যোতিৰ্বিজ্ঞানৰ সূত্ৰেৰে (লাহিৰী অয়নাংশ, IST) উলিওৱা হৈছে। তিথি আৰম্ভ বা শেষ হোৱা সময় আপৰাহ্ণৰ সীমাৰ ওচৰত হ’লে ছপা অসমীয়া পঞ্জিকাৰ লগত এদিনৰ পাৰ্থক্য হ’ব পাৰে। শ্ৰাদ্ধৰ বাবে নিজৰ পুৰোহিত বা পঞ্জিকাৰ লগত নিশ্চিত কৰক।",
+  warn:"আপুনি বাছনি কৰা পদ্ধতিৰে তাৰিখবোৰ উলিওৱা হৈছে (সময় IST)। তিথি আৰম্ভ বা শেষ হোৱা সময় আপৰাহ্ণৰ সীমাৰ ওচৰত হ’লে ছপা অসমীয়া পঞ্জিকাৰ লগত এদিনৰ পাৰ্থক্য হ’ব পাৰে। শ্ৰাদ্ধৰ বাবে নিজৰ পুৰোহিত বা পঞ্জিকাৰ লগত নিশ্চিত কৰক।",
   months:["চ’ত","বহাগ","জেঠ","আহাৰ","শাওন","ভাদ","আহিন","কাতি","আঘোণ","পহু","মাঘ","ফাগুন"],
   tithi:["প্ৰতিপদা","দ্বিতীয়া","তৃতীয়া","চতুৰ্থী","পঞ্চমী","ষষ্ঠী","সপ্তমী","অষ্টমী","নৱমী","দশমী","একাদশী","দ্বাদশী","ত্ৰয়োদশী","চতুৰ্দশী"],
   purn:"পূৰ্ণিমা",amav:"অমাৱস্যা",xukla:"শুক্ল পক্ষ",krishna:"কৃষ্ণ পক্ষ"}
@@ -131,9 +140,24 @@ function moonLon(jd){ // tropical, ~0.1 deg (Meeus ch.47, main terms)
     -0.114332*s(2*F)+0.058793*s(2*D-2*Mp)+0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)
     -0.040923*s(M-Mp)-0.03472*s(D)-0.030383*s(M+Mp),360);
 }
-const elong = jd => mod(moonLon(jd)-sunLon(jd),360);
+// ---------- Borkotoki style: traditional Surya Siddhanta calculation ----------
+// Mean motions are the Surya Siddhanta's (revolutions per 1,577,917,828-day yuga). The Moon's apogee phase (88.5 deg)
+// and a 0.36 h clock shift were fitted to the tithi times printed in the Borkotoki Dewal Panjika (Xaon 1426, July-Aug 2019);
+// the fit then predicted 8 other days of that page, not used in the fit, to within 4-7 minutes.
+const SS={Y:1577917828,RS:4320000,RM:57753336,RA:488203,UJJ:75.7684/360,PHI:88.5,SHIFT:0.36/24,SUNAPOG:77.2833};
+const frac = x => x-Math.floor(x);
+function ssLon(jd){ // sidereal true longitudes of Sun and Moon
+  const ahar=jd-SS.SHIFT+SS.UJJ-588465.5;
+  const ms=360*frac(ahar*SS.RS/SS.Y), mm=360*frac(ahar*SS.RM/SS.Y), ma=360*frac(ahar*SS.RA/SS.Y)+SS.PHI;
+  const sa=(ms-SS.SUNAPOG)*rad, mo=(mm-ma)*rad;
+  const rS=14-(20/60)*Math.abs(Math.sin(sa)), rM=32-(24/60)*Math.abs(Math.sin(mo));
+  return {sun:mod(ms-Math.asin(rS/360*Math.sin(sa))/rad,360), moon:mod(mm-Math.asin(rM/360*Math.sin(mo))/rad,360)};
+}
+let engine="ss"; // "ss" = Borkotoki style, "modern" = modern astronomical
+const elongM = jd => mod(moonLon(jd)-sunLon(jd),360);
+const elong = jd => { if(engine==="ss"){const l=ssLon(jd);return mod(l.moon-l.sun,360);} return elongM(jd); };
 const ayan = jd => 23.857 + 0.013972*((jd-2451545)/365.25); // Lahiri
-const sidSun = jd => mod(sunLon(jd)-ayan(jd),360);
+const sidSun = jd => engine==="ss" ? ssLon(jd).sun : mod(sunLon(jd)-ayan(jd),360);
 
 function tithiAt(jd){ return Math.floor(elong(jd)/12)+1; } // 1..30
 
@@ -195,6 +219,7 @@ function run(){
   if(!ds){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
   const [Y,M,D]=ds.split("-").map(Number), [hh,mm]=ts.split(":").map(Number);
   const jd=toJD(Y,M,D,hh,mm);
+  engine=document.getElementById("e").value||"ss";
   const sys=document.getElementById("s").value, rule=document.getElementById("r").value;
   document.getElementById("srWrap").hidden = rule!=="sunrise";
   const [sh,sm]=(document.getElementById("sr").value||"05:45").split(":").map(Number), sunrise=sh+sm/60;
@@ -227,6 +252,7 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",(
 document.getElementById("y").value=new Date().getFullYear()+1;
 document.getElementById("s").addEventListener("change",run);
 document.getElementById("r").addEventListener("change",run);
+document.getElementById("e").addEventListener("change",run);
 document.getElementById("sr").addEventListener("change",run);
 document.getElementById("go").addEventListener("click",run);
 setLang(lang);
