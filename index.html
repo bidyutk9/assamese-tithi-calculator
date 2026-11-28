@@ -40,7 +40,7 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
 
 <div class="panel">
   <div class="row">
-    <label><span data-k="lDate"></span><input type="date" id="d" value="2012-12-06"></label>
+    <label><span data-k="lDate"></span><input type="text" id="d" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" autocomplete="off"></label>
     <label><span data-k="lTime"></span><input type="time" id="t" value="12:00"></label>
     <label><span data-k="lYear"></span><input type="number" id="y" min="1950" max="2100"></label>
   </div>
@@ -215,9 +215,12 @@ const fmt = d => lang==="as"
 
 function run(){
   const out=document.getElementById("out"), X=tx();
-  const ds=document.getElementById("d").value, ts=document.getElementById("t").value||"12:00";
-  if(!ds){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
-  const [Y,M,D]=ds.split("-").map(Number), [hh,mm]=ts.split(":").map(Number);
+  const ds=document.getElementById("d").value.trim(), ts=document.getElementById("t").value||"12:00";
+  const pm=ds.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  const D=pm?+pm[1]:0, M=pm?+pm[2]:0, Y=pm?+pm[3]:0;
+  const chk=new Date(Date.UTC(Y,M-1,D));
+  if(!pm || chk.getUTCFullYear()!==Y || chk.getUTCMonth()!==M-1 || chk.getUTCDate()!==D){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
+  const [hh,mm]=ts.split(":").map(Number);
   const jd=toJD(Y,M,D,hh,mm);
   engine=document.getElementById("e").value||"ss";
   const sys=document.getElementById("s").value, rule=document.getElementById("r").value;
@@ -249,6 +252,15 @@ function setLang(l){
   run();
 }
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+{ // default date = today (IST), shown as DD/MM/YYYY
+  const [ty,tm,td]=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}).split("-");
+  document.getElementById("d").value=`${td}/${tm}/${ty}`;
+  // auto-insert slashes while typing
+  document.getElementById("d").addEventListener("input",e=>{
+    const v=e.target.value.replace(/[^\d]/g,"").slice(0,8);
+    e.target.value=v.length>4?`${v.slice(0,2)}/${v.slice(2,4)}/${v.slice(4)}`:v.length>2?`${v.slice(0,2)}/${v.slice(2)}`:v;
+  });
+}
 document.getElementById("y").value=new Date().getFullYear()+1;
 document.getElementById("s").addEventListener("change",run);
 document.getElementById("r").addEventListener("change",run);
