@@ -1,6 +1,6 @@
 # Assamese Tithi Calculator · অসমীয়া তিথি গণনা
 
-**Live site:** `https://bidyutk9.github.io/assamese-tithi-calculator/`
+**Live site:** `https://<your-username>.github.io/<repo-name>/`
 
 Enter the English date (and time) of a death. The calculator finds the tithi and the Assamese month, then gives the date of the same tithi in the same month for the next five years. It is meant for working out death anniversaries (shraddha).
 
@@ -19,6 +19,13 @@ Created by Bidyut Kalita.
 4. Read the dates.
 
 For 6 December 2012 the result is Krishna Ashtami in Aghon, and the next date is 21 November 2027.
+
+## Calculation methods
+
+- **Borkotoki style (default):** a traditional Surya Siddhanta calculation, like printed Assamese panjikas. Its Moon-apogee phase and clock shift were fitted to the tithi times in the Borkotoki Dewal Panjika for Xaon 1426 (July–August 2019). It then matched 8 other days of that page, which were not used in the fit, to within 4–7 minutes. It has been checked against that one printed month only.
+- **Modern astronomical (Drik style):** matches Drik Panchang to within about 5 minutes. It can differ from a printed panjika by several hours at some tithi boundaries.
+
+Near an adhik (extra) month the two methods can disagree on the month, so check those years against your panjika.
 
 ## How it works
 
