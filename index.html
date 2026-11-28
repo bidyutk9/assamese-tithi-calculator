@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tithi Calculator – Assamese Death Anniversary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap">
+<style>
+:root{--bg:#fbfaf8;--card:#fff;--ink:#22201f;--mute:#6b6561;--line:#e4dfda;--red:#a81c24;--red-ink:#fff;--soft:#f6ecec}
+@media (prefers-color-scheme:dark){:root{--bg:#171515;--card:#201d1d;--ink:#efeae6;--mute:#a39b95;--line:#37312f;--red:#d9565c;--red-ink:#1a0f0f;--soft:#2b2020}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Noto Serif Bengali","Noto Serif",serif;border-top:10px solid var(--red)}
+main{max-width:640px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+label{display:block;flex:1 1 160px;font-size:.92rem;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+input:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var(--red-ink);background:var(--red);border:0;border-radius:4px;cursor:pointer}
+#out{margin-top:28px}
+.tithi{font-size:1.35rem;margin:0 0 4px}
+.meta{color:var(--mute);margin:0 0 20px}
+.date{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
+.date b{font-size:1.15rem}
+.date span{color:var(--mute);font-size:.92rem;text-align:right}
+.warn{background:var(--soft);border-left:4px solid var(--red);padding:10px 14px;margin-top:20px;font-size:.92rem}
+.lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}.lang button{margin:0;padding:6px 12px;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--red);color:var(--red-ink);border-color:var(--red)}
+.credit{margin:36px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;text-align:center}
+.err{color:var(--red);font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<div class="lang"><button type="button" data-lang="as">অসমীয়া</button><button type="button" data-lang="en">English</button></div>
+<h1 data-k="title"></h1>
+<p class="sub" data-k="sub"></p>
+
+<div class="panel">
+  <div class="row">
+    <label><span data-k="lDate"></span><input type="date" id="d" value="2012-12-06"></label>
+    <label><span data-k="lTime"></span><input type="time" id="t" value="12:00"></label>
+    <label><span data-k="lYear"></span><input type="number" id="y" min="1950" max="2100"></label>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <label><span data-k="lSys"></span>
+      <select id="s">
+        <option value="purnimanta" data-k="oP"></option>
+        <option value="amanta" data-k="oA"></option>
+        <option value="solar" data-k="oS"></option>
+      </select></label>
+  </div>
+  <button id="go" data-k="go"></button>
+</div>
+<div id="out" aria-live="polite"></div>
+<p class="credit" data-k="credit"></p>
+</main>
+
+<script>
+"use strict";
+// ---------- language ----------
+const L={
+ en:{title:"Tithi calculator for death anniversaries",
+  sub:"Enter the English date of death. You get the date of the same tithi, in the same Assamese lunar month, in the years ahead.",
+  lDate:"Date of death",lTime:"Time of death (IST)",lYear:"Show years from",lSys:"Month system",
+  oP:"Lunar, purnimanta (month ends on full moon)",oA:"Lunar, amanta (month ends on new moon)",oS:"Assamese solar month (Bohag to Choit)",
+  credit:"Created by Bidyut Kalita",go:"Find anniversary dates",err:"Enter the date of death.",
+  line:(p,t,m)=>`${p} ${t}, ${m} month`,
+  meta:(d,a)=>`Tithi at the time of death, ${d}${a?" (in an adhik month, so the nija month is used)":""}`,
+  none:"No match this year",aft:"tithi at aparahna (afternoon)",fb:"tithi not present in the afternoon; check with a priest",
+  alt:d=>`the tithi also covers the afternoon of ${d}; ask your priest which day to keep`,
+  warn:"Dates come from astronomical formulas (Lahiri ayanamsa, IST). They can differ by a day from a printed Assamese panjika when a tithi starts or ends near the cut-off time. For the shraddha ceremony, confirm with your family priest or panjika.",
+  months:["Choit","Bohag","Jeth","Ahar","Xaon","Bhado","Ahin","Kati","Aghon","Puh","Magh","Phagun"],
+  tithi:["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"],
+  purn:"Purnima",amav:"Amavasya",xukla:"Xukla",krishna:"Krishna"},
+ as:{title:"মৃত্যুৰ বাৰ্ষিকীৰ তিথি গণনা",
+  sub:"মৃত্যুৰ ইংৰাজী তাৰিখ দিয়ক। আগন্তুক বছৰবোৰত একে অসমীয়া চন্দ্ৰ মাহৰ একে তিথিৰ তাৰিখ পাব।",
+  lDate:"মৃত্যুৰ তাৰিখ",lTime:"মৃত্যুৰ সময় (IST)",lYear:"কোন বছৰৰ পৰা দেখুৱাব",lSys:"মাহৰ ব্যৱস্থা",
+  oP:"চন্দ্ৰ মাহ, পূৰ্ণিমান্ত (পূৰ্ণিমাত মাহ শেষ)",oA:"চন্দ্ৰ মাহ, অমান্ত (অমাৱস্যাত মাহ শেষ)",oS:"অসমীয়া সৌৰ মাহ (বহাগৰ পৰা চ’তলৈ)",
+  credit:"নিৰ্মাতা: বিদ্যুৎ কলিতা",go:"বাৰ্ষিকীৰ তাৰিখ উলিয়াওক",err:"মৃত্যুৰ তাৰিখ দিয়ক।",
+  line:(p,t,m)=>`${m} মাহ, ${p}, ${t}`,
+  meta:(d,a)=>`মৃত্যুৰ সময়ৰ তিথি, ${d}${a?" (অধিক মাহ, গতিকে নিজ মাহ লোৱা হ’ল)":""}`,
+  none:"এই বছৰত মিল নাই",aft:"আপৰাহ্ণত তিথি আছে",fb:"আপৰাহ্ণত তিথি নাই; পুৰোহিতৰ লগত নিশ্চিত কৰক",
+  alt:d=>`তিথিটো ${d}ৰ আপৰাহ্ণতো আছে; কোনটো দিন ল’ব পুৰোহিতক সুধিব`,
+  warn:"তাৰিখবোৰ জ্যোতিৰ্বিজ্ঞানৰ সূত্ৰেৰে (লাহিৰী অয়নাংশ, IST) উলিওৱা হৈছে। তিথি আৰম্ভ বা শেষ হোৱা সময় আপৰাহ্ণৰ সীমাৰ ওচৰত হ’লে ছপা অসমীয়া পঞ্জিকাৰ লগত এদিনৰ পাৰ্থক্য হ’ব পাৰে। শ্ৰাদ্ধৰ বাবে নিজৰ পুৰোহিত বা পঞ্জিকাৰ লগত নিশ্চিত কৰক।",
+  months:["চ’ত","বহাগ","জেঠ","আহাৰ","শাওন","ভাদ","আহিন","কাতি","আঘোণ","পহু","মাঘ","ফাগুন"],
+  tithi:["প্ৰতিপদা","দ্বিতীয়া","তৃতীয়া","চতুৰ্থী","পঞ্চমী","ষষ্ঠী","সপ্তমী","অষ্টমী","নৱমী","দশমী","একাদশী","দ্বাদশী","ত্ৰয়োদশী","চতুৰ্দশী"],
+  purn:"পূৰ্ণিমা",amav:"অমাৱস্যা",xukla:"শুক্ল পক্ষ",krishna:"কৃষ্ণ পক্ষ"}
+};
+const AS_DAYS=["দেওবাৰ","সোমবাৰ","মঙলবাৰ","বুধবাৰ","বৃহস্পতিবাৰ","শুক্ৰবাৰ","শনিবাৰ"];
+const AS_MON=["জানুৱাৰী","ফেব্ৰুৱাৰী","মাৰ্চ","এপ্ৰিল","মে’","জুন","জুলাই","আগষ্ট","ছেপ্টেম্বৰ","অক্টোবৰ","নৱেম্বৰ","ডিচেম্বৰ"];
+const asNum = n => String(n).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]);
+let lang="as"; try{ lang=localStorage.getItem("lang")||"as"; }catch(e){}
+const tx = () => L[lang];
+
+const rad = Math.PI/180, mod = (a,n)=>((a%n)+n)%n;
+const IST = 5.5/24;
+const MONTHS = ["Choit","Bohag","Jeth","Ahar","Xaon","Bhado","Ahin","Kati","Aghon","Puh","Magh","Phagun"];
+const TITHI = ["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"];
+
+// Julian day <-> IST wall clock
+const toJD = (y,m,d,hh=0,mm=0)=> Date.UTC(y,m-1,d,hh,mm)/864e5 + 2440587.5 - IST;
+const fromJD = jd => new Date((jd+IST-2440587.5)*864e5); // read with getUTC* for IST fields
+
+function sunLon(jd){ // tropical, ~0.01 deg
+  const T=(jd-2451545)/36525;
+  const L0=280.46646+36000.76983*T, M=(357.52911+35999.05029*T)*rad;
+  const C=(1.914602-0.004817*T)*Math.sin(M)+0.019993*Math.sin(2*M)+0.000289*Math.sin(3*M);
+  return mod(L0+C,360);
+}
+function moonLon(jd){ // tropical, ~0.1 deg (Meeus ch.47, main terms)
+  const T=(jd-2451545)/36525;
+  const L=218.3164477+481267.88123421*T, D=(297.8501921+445267.1114034*T)*rad,
+        M=(357.5291092+35999.0502909*T)*rad, Mp=(134.9633964+477198.8675055*T)*rad,
+        F=(93.272095+483202.0175233*T)*rad, s=Math.sin;
+  return mod(L+6.288774*s(Mp)+1.274027*s(2*D-Mp)+0.658314*s(2*D)+0.213618*s(2*Mp)-0.185116*s(M)
+    -0.114332*s(2*F)+0.058793*s(2*D-2*Mp)+0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)
+    -0.040923*s(M-Mp)-0.03472*s(D)-0.030383*s(M+Mp),360);
+}
+const elong = jd => mod(moonLon(jd)-sunLon(jd),360);
+const ayan = jd => 23.857 + 0.013972*((jd-2451545)/365.25); // Lahiri
+const sidSun = jd => mod(sunLon(jd)-ayan(jd),360);
+
+function tithiAt(jd){ return Math.floor(elong(jd)/12)+1; } // 1..30
+
+function newMoonNear(jd){
+  for(let i=0;i<6;i++){ let e=elong(jd); if(e>180)e-=360; jd-=e/12.19; }
+  return jd;
+}
+// Amanta lunar month containing jd; adhik if no sankranti inside it
+function lunarMonth(jd){
+  const nm1 = newMoonNear(jd - elong(jd)/12.19);
+  const nm2 = newMoonNear(nm1+29.5);
+  const r1=Math.floor(sidSun(nm1)/30), r2=Math.floor(sidSun(nm2)/30);
+  return {month:(r1+1)%12, adhik:r1===r2};
+}
+// Month name under the chosen system: amanta, purnimanta, or Assamese solar (Bhaskarabda)
+function monthOf(jd,t,sys){
+  if(sys==="solar") return {m:(Math.floor(sidSun(jd)/30)+1)%12, adhik:false};
+  const lm=lunarMonth(jd);
+  return {m: sys==="purnimanta"&&t>15 ? (lm.month+1)%12 : lm.month, adhik:lm.adhik};
+}
+const label = t => t===30 ? tx().amav : t===15 ? tx().purn : tx().tithi[(t-1)%15];
+const paksha = t => t<=15 ? tx().xukla : tx().krishna;
+
+function findDates(year, tithi, month, sys){
+  const hits=[], seen=new Set();
+  const passes=[[14],[6,10,17.5]]; // aparahna first, then fallbacks if the tithi never lands there
+  for(const hrs of passes){
+    for(let n=0;n<367;n++){
+      const base=Date.UTC(year,0,1+n);
+      const dt=new Date(base); if(dt.getUTCFullYear()!==year) break;
+      const key=dt.toISOString().slice(0,10);
+      if(seen.has(key)) continue;
+      for(const h of hrs){
+        const jd=toJD(year,dt.getUTCMonth()+1,dt.getUTCDate(),Math.floor(h),(h%1)*60);
+        if(tithiAt(jd)!==tithi) continue;
+        const lm=monthOf(jd,tithi,sys);
+        if(lm.m===month && !lm.adhik){ hits.push({date:dt,fallback:hrs!==passes[0]}); seen.add(key); break; }
+      }
+    }
+    if(hits.length) break;
+  }
+  return hits;
+}
+// skip second hit when the same tithi spans two consecutive days
+// when the tithi holds in the afternoon on two consecutive days, keep both: the first as the main date, the second as 'alt'
+function dedupe(h){
+  const r=[];
+  h.forEach((x,i)=>{ if(i&&(x.date-h[i-1].date)<=864e5*1.1) r[r.length-1].alt=x.date; else r.push(x); });
+  return r;
+}
+
+const fmt = d => lang==="as"
+  ? `${AS_DAYS[d.getUTCDay()]}, ${asNum(d.getUTCDate())} ${AS_MON[d.getUTCMonth()]} ${asNum(d.getUTCFullYear())}`
+  : d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+
+function run(){
+  const out=document.getElementById("out"), X=tx();
+  const ds=document.getElementById("d").value, ts=document.getElementById("t").value||"12:00";
+  if(!ds){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
+  const [Y,M,D]=ds.split("-").map(Number), [hh,mm]=ts.split(":").map(Number);
+  const jd=toJD(Y,M,D,hh,mm);
+  const sys=document.getElementById("s").value;
+  const t=tithiAt(jd), lm=monthOf(jd,t,sys);
+  const start=Number(document.getElementById("y").value)||new Date().getFullYear()+1;
+  let html=`<p class="tithi"><b>${X.line(paksha(t),label(t),X.months[lm.m])}</b></p>
+    <p class="meta">${X.meta(fmt(new Date(Date.UTC(Y,M-1,D))),lm.adhik)}</p>`;
+  for(let y=start;y<start+5;y++){
+    const hits=dedupe(findDates(y,t,lm.m,sys));
+    if(!hits.length){ html+=`<div class="date"><b>${lang==="as"?asNum(y):y}</b><span>${X.none}</span></div>`; continue; }
+    for(const h of hits) html+=`<div class="date"><b>${fmt(h.date)}</b><span>${h.alt?X.alt(fmt(h.alt)):h.fallback?X.fb:X.aft}</span></div>`;
+  }
+  html+=`<div class="warn">${X.warn}</div>`;
+  out.innerHTML=html;
+}
+function setLang(l){
+  lang=l; try{localStorage.setItem("lang",l);}catch(e){}
+  document.documentElement.lang = l==="as" ? "as" : "en";
+  document.querySelectorAll("[data-k]").forEach(el=>{ el.textContent=tx()[el.dataset.k]; });
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
+  document.title=tx().title;
+  run();
+}
+document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
+document.getElementById("y").value=new Date().getFullYear()+1;
+document.getElementById("s").addEventListener("change",run);
+document.getElementById("go").addEventListener("click",run);
+setLang(lang);
+</script>
+</body>
+</html>
