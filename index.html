@@ -28,6 +28,7 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
 .warn{background:var(--soft);border-left:4px solid var(--red);padding:10px 14px;margin-top:20px;font-size:.92rem}
 .lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}.lang button{margin:0;padding:6px 12px;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--red);color:var(--red-ink);border-color:var(--red)}
 .credit{margin:36px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;text-align:center}
+[hidden]{display:none!important}
 .err{color:var(--red);font-weight:bold}
 </style>
 </head>
@@ -51,6 +52,14 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
         <option value="solar" data-k="oS"></option>
       </select></label>
   </div>
+  <div class="row" style="margin-top:14px">
+    <label><span data-k="lRule"></span>
+      <select id="r">
+        <option value="aparahna" data-k="rA"></option>
+        <option value="sunrise" data-k="rS"></option>
+      </select></label>
+    <label id="srWrap" hidden><span data-k="lSr"></span><input type="time" id="sr" value="05:45"></label>
+  </div>
   <button id="go" data-k="go"></button>
 </div>
 <div id="out" aria-live="polite"></div>
@@ -68,6 +77,8 @@ const L={
   credit:"Created by Bidyut Kalita",go:"Find anniversary dates",err:"Enter the date of death.",
   line:(p,t,m)=>`${p} ${t}, ${m} month`,
   meta:(d,a)=>`Tithi at the time of death, ${d}${a?" (in an adhik month, so the nija month is used)":""}`,
+  ann:n=>`Anniversary ${n}`,twice:y=>`Two anniversaries fall in ${y}. A lunar year is about 11 days shorter than a calendar year, so the same lunar month can come in early January and again in late December. Both dates are correct and belong to different lunar years.`,
+  lRule:"Which day to choose",rA:"Tithi in the afternoon (aparahna)",rS:"Tithi at sunrise",lSr:"Sunrise time (IST)",sun:"tithi at sunrise",
   none:"No match this year",aft:"tithi at aparahna (afternoon)",fb:"tithi not present in the afternoon; check with a priest",
   alt:d=>`the tithi also covers the afternoon of ${d}; ask your priest which day to keep`,
   warn:"Dates come from astronomical formulas (Lahiri ayanamsa, IST). They can differ by a day from a printed Assamese panjika when a tithi starts or ends near the cut-off time. For the shraddha ceremony, confirm with your family priest or panjika.",
@@ -81,6 +92,8 @@ const L={
   credit:"নিৰ্মাতা: বিদ্যুৎ কলিতা",go:"বাৰ্ষিকীৰ তাৰিখ উলিয়াওক",err:"মৃত্যুৰ তাৰিখ দিয়ক।",
   line:(p,t,m)=>`${m} মাহ, ${p}, ${t}`,
   meta:(d,a)=>`মৃত্যুৰ সময়ৰ তিথি, ${d}${a?" (অধিক মাহ, গতিকে নিজ মাহ লোৱা হ’ল)":""}`,
+  ann:n=>`বাৰ্ষিকী ${asNum(n)}`,twice:y=>`${y} চনত দুটা বাৰ্ষিকী পৰিছে। চন্দ্ৰ বছৰ ইংৰাজী বছৰতকৈ প্ৰায় ১১ দিন চুটি, গতিকে একে চন্দ্ৰ মাহ জানুৱাৰীৰ আৰম্ভণিতো আৰু ডিচেম্বৰৰ শেষতো পৰিব পাৰে। দুয়োটা তাৰিখ শুদ্ধ আৰু বেলেগ বেলেগ চন্দ্ৰ বছৰৰ।`,
+  lRule:"কোনটো দিন লোৱা হ’ব",rA:"আপৰাহ্ণত থকা তিথি",rS:"সূৰ্যোদয়ত থকা তিথি",lSr:"সূৰ্যোদয়ৰ সময় (IST)",sun:"সূৰ্যোদয়ত তিথি আছে",
   none:"এই বছৰত মিল নাই",aft:"আপৰাহ্ণত তিথি আছে",fb:"আপৰাহ্ণত তিথি নাই; পুৰোহিতৰ লগত নিশ্চিত কৰক",
   alt:d=>`তিথিটো ${d}ৰ আপৰাহ্ণতো আছে; কোনটো দিন ল’ব পুৰোহিতক সুধিব`,
   warn:"তাৰিখবোৰ জ্যোতিৰ্বিজ্ঞানৰ সূত্ৰেৰে (লাহিৰী অয়নাংশ, IST) উলিওৱা হৈছে। তিথি আৰম্ভ বা শেষ হোৱা সময় আপৰাহ্ণৰ সীমাৰ ওচৰত হ’লে ছপা অসমীয়া পঞ্জিকাৰ লগত এদিনৰ পাৰ্থক্য হ’ব পাৰে। শ্ৰাদ্ধৰ বাবে নিজৰ পুৰোহিত বা পঞ্জিকাৰ লগত নিশ্চিত কৰক।",
@@ -144,9 +157,9 @@ function monthOf(jd,t,sys){
 const label = t => t===30 ? tx().amav : t===15 ? tx().purn : tx().tithi[(t-1)%15];
 const paksha = t => t<=15 ? tx().xukla : tx().krishna;
 
-function findDates(year, tithi, month, sys){
+function findDates(year, tithi, month, sys, rule="aparahna", sunrise=5.75){
   const hits=[], seen=new Set();
-  const passes=[[14],[6,10,17.5]]; // aparahna first, then fallbacks if the tithi never lands there
+  const passes=[rule==="sunrise"?[sunrise]:[14],[6,10,14,17.5]]; // chosen rule first, then fallbacks if the tithi never lands there
   for(const hrs of passes){
     for(let n=0;n<367;n++){
       const base=Date.UTC(year,0,1+n);
@@ -182,16 +195,23 @@ function run(){
   if(!ds){ out.innerHTML=`<p class="err">${X.err}</p>`; return; }
   const [Y,M,D]=ds.split("-").map(Number), [hh,mm]=ts.split(":").map(Number);
   const jd=toJD(Y,M,D,hh,mm);
-  const sys=document.getElementById("s").value;
+  const sys=document.getElementById("s").value, rule=document.getElementById("r").value;
+  document.getElementById("srWrap").hidden = rule!=="sunrise";
+  const [sh,sm]=(document.getElementById("sr").value||"05:45").split(":").map(Number), sunrise=sh+sm/60;
   const t=tithiAt(jd), lm=monthOf(jd,t,sys);
   const start=Number(document.getElementById("y").value)||new Date().getFullYear()+1;
   let html=`<p class="tithi"><b>${X.line(paksha(t),label(t),X.months[lm.m])}</b></p>
     <p class="meta">${X.meta(fmt(new Date(Date.UTC(Y,M-1,D))),lm.adhik)}</p>`;
-  for(let y=start;y<start+5;y++){
-    const hits=dedupe(findDates(y,t,lm.m,sys));
-    if(!hits.length){ html+=`<div class="date"><b>${lang==="as"?asNum(y):y}</b><span>${X.none}</span></div>`; continue; }
-    for(const h of hits) html+=`<div class="date"><b>${fmt(h.date)}</b><span>${h.alt?X.alt(fmt(h.alt)):h.fallback?X.fb:X.aft}</span></div>`;
-  }
+  // Count every anniversary from the death year, so each row is numbered and a lunar month
+  // that falls twice in one calendar year (early January and late December) shows as two different anniversaries.
+  const deathDay=Date.UTC(Y,M-1,D), all=[];
+  for(let y=Y;y<start+5;y++) for(const h of dedupe(findDates(y,t,lm.m,sys,rule,sunrise))) if(h.date.getTime()>deathDay) all.push(h);
+  const rows=all.map((h,i)=>({h,n:i+1})).filter(r=>r.h.date.getUTCFullYear()>=start);
+  const perYear={}; rows.forEach(r=>{const y=r.h.date.getUTCFullYear();perYear[y]=(perYear[y]||0)+1;});
+  if(!rows.length) html+=`<div class="date"><b>${lang==="as"?asNum(start):start}</b><span>${X.none}</span></div>`;
+  for(const {h,n} of rows) html+=`<div class="date"><b>${fmt(h.date)}</b><span>${X.ann(n)}<br>${h.alt?X.alt(fmt(h.alt)):h.fallback?X.fb:(rule==="sunrise"?X.sun:X.aft)}</span></div>`;
+  const dup=Object.keys(perYear).filter(y=>perYear[y]>1);
+  if(dup.length) html+=`<div class="warn">${X.twice(dup.map(y=>lang==="as"?asNum(y):y).join(", "))}</div>`;
   html+=`<div class="warn">${X.warn}</div>`;
   out.innerHTML=html;
 }
@@ -206,6 +226,8 @@ function setLang(l){
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
 document.getElementById("y").value=new Date().getFullYear()+1;
 document.getElementById("s").addEventListener("change",run);
+document.getElementById("r").addEventListener("change",run);
+document.getElementById("sr").addEventListener("change",run);
 document.getElementById("go").addEventListener("click",run);
 setLang(lang);
 </script>
