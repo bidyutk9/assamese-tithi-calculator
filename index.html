@@ -73,7 +73,7 @@ button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var
   <button id="go" data-k="go"></button>
 </div>
 <div id="out" aria-live="polite"></div>
-<p class="credit" data-k="credit"></p>
+<p class="credit"><span data-k="credit"></span><br><small data-k="copy"></small></p>
 </main>
 
 <script>
@@ -84,7 +84,7 @@ const L={
   sub:"Enter the English date of death. You get the date of the same tithi, in the same Assamese lunar month, in the years ahead.",
   lDate:"Date of death",lTime:"Time of death (IST)",lYear:"Show years from",lSys:"Month system",
   oP:"Lunar, purnimanta (month ends on full moon)",oA:"Lunar, amanta (month ends on new moon)",oS:"Assamese solar month (Bohag to Choit)",
-  credit:"Created by Bidyut Kalita",go:"Find anniversary dates",err:"Enter the date of death.",
+  credit:"Created by Bidyut Kalita",copy:"© {Y} Bidyut Kalita. All rights reserved.",go:"Find anniversary dates",err:"Enter the date of death.",
   line:(p,t,m)=>`${p} ${t}, ${m} month`,
   meta:(d,a)=>`Tithi at the time of death, ${d}${a?" (in an adhik month, so the nija month is used)":""}`,
   ann:n=>`Anniversary ${n}`,twice:y=>`Two anniversaries fall in ${y}. A lunar year is about 11 days shorter than a calendar year, so the same lunar month can come in early January and again in late December. Both dates are correct and belong to different lunar years.`,
@@ -100,7 +100,7 @@ const L={
   sub:"মৃত্যুৰ ইংৰাজী তাৰিখ দিয়ক। আগন্তুক বছৰবোৰত একে অসমীয়া চন্দ্ৰ মাহৰ একে তিথিৰ তাৰিখ পাব।",
   lDate:"মৃত্যুৰ তাৰিখ",lTime:"মৃত্যুৰ সময় (IST)",lYear:"কোন বছৰৰ পৰা দেখুৱাব",lSys:"মাহৰ ব্যৱস্থা",
   oP:"চন্দ্ৰ মাহ, পূৰ্ণিমান্ত (পূৰ্ণিমাত মাহ শেষ)",oA:"চন্দ্ৰ মাহ, অমান্ত (অমাৱস্যাত মাহ শেষ)",oS:"অসমীয়া সৌৰ মাহ (বহাগৰ পৰা চ’তলৈ)",
-  credit:"নিৰ্মাতা: বিদ্যুৎ কলিতা",go:"বাৰ্ষিকীৰ তাৰিখ উলিয়াওক",err:"মৃত্যুৰ তাৰিখ দিয়ক।",
+  credit:"নিৰ্মাতা: বিদ্যুৎ কলিতা",copy:"© {Y} বিদ্যুৎ কলিতা। সকলো অধিকাৰ সংৰক্ষিত।",go:"বাৰ্ষিকীৰ তাৰিখ উলিয়াওক",err:"মৃত্যুৰ তাৰিখ দিয়ক।",
   line:(p,t,m)=>`${m} মাহ, ${p}, ${t}`,
   meta:(d,a)=>`মৃত্যুৰ সময়ৰ তিথি, ${d}${a?" (অধিক মাহ, গতিকে নিজ মাহ লোৱা হ’ল)":""}`,
   ann:n=>`বাৰ্ষিকী ${asNum(n)}`,twice:y=>`${y} চনত দুটা বাৰ্ষিকী পৰিছে। চন্দ্ৰ বছৰ ইংৰাজী বছৰতকৈ প্ৰায় ১১ দিন চুটি, গতিকে একে চন্দ্ৰ মাহ জানুৱাৰীৰ আৰম্ভণিতো আৰু ডিচেম্বৰৰ শেষতো পৰিব পাৰে। দুয়োটা তাৰিখ শুদ্ধ আৰু বেলেগ বেলেগ চন্দ্ৰ বছৰৰ।`,
@@ -246,7 +246,7 @@ function run(){
 function setLang(l){
   lang=l; try{localStorage.setItem("lang",l);}catch(e){}
   document.documentElement.lang = l==="as" ? "as" : "en";
-  document.querySelectorAll("[data-k]").forEach(el=>{ el.textContent=tx()[el.dataset.k]; });
+  document.querySelectorAll("[data-k]").forEach(el=>{ el.textContent=tx()[el.dataset.k].replace("{Y}",lang==="as"?asNum(new Date().getFullYear()):new Date().getFullYear()); });
   document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
   document.title=tx().title;
   if(typeof fillMonths==="function") fillMonths();
