@@ -1,286 +1,353 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="as">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tithi Calculator – Assamese Death Anniversary</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173b32">
+<title>অসমীয়া তিথি আৰু শ্ৰাদ্ধ গণক | Assamese Tithi Calculator</title>
 <style>
-:root{--bg:#fbfaf8;--card:#fff;--ink:#22201f;--mute:#6b6561;--line:#e4dfda;--red:#a81c24;--red-ink:#fff;--soft:#f6ecec}
-@media (prefers-color-scheme:dark){:root{--bg:#171515;--card:#201d1d;--ink:#efeae6;--mute:#a39b95;--line:#37312f;--red:#d9565c;--red-ink:#1a0f0f;--soft:#2b2020}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Noto Serif Bengali","Noto Serif",serif;border-top:10px solid var(--red)}
-main{max-width:640px;margin:0 auto;padding:32px 20px 64px}
-h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px}
-.sub{color:var(--mute);margin:0 0 28px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
-.row{display:flex;gap:14px;flex-wrap:wrap}
-label{display:block;flex:1 1 160px;font-size:.92rem;color:var(--mute)}
-.fld{display:block;flex:2 1 260px;font-size:.92rem;color:var(--mute)}
-.dsel{display:grid;grid-template-columns:1fr 1.3fr 1.5fr;gap:6px}.dsel select{margin-top:4px}
-input,select{display:block;width:100%;margin-top:4px;padding:9px 10px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
-input:focus,button:focus-visible{outline:3px solid var(--red);outline-offset:1px}
-button{margin-top:18px;padding:11px 20px;font:inherit;font-weight:bold;color:var(--red-ink);background:var(--red);border:0;border-radius:4px;cursor:pointer}
-#out{margin-top:28px}
-.tithi{font-size:1.35rem;margin:0 0 4px}
-.meta{color:var(--mute);margin:0 0 20px}
-.date{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
-.date b{font-size:1.15rem}
-.date span{color:var(--mute);font-size:.92rem;text-align:right}
-.warn{background:var(--soft);border-left:4px solid var(--red);padding:10px 14px;margin-top:20px;font-size:.92rem}
-.lang{display:flex;gap:6px;justify-content:flex-end;margin-bottom:8px}.lang button{margin:0;padding:6px 12px;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--red);color:var(--red-ink);border-color:var(--red)}
-.credit{margin:36px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:.92rem;text-align:center}
-[hidden]{display:none!important}
-.err{color:var(--red);font-weight:bold}
+:root{--green:#173b32;--green2:#245b4b;--gold:#d7a94b;--paper:#fbfaf6;--ink:#1e2b26;--muted:#65736c;--line:#dfe6df;--white:#fff;--red:#9c3b32}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans Assamese","Nirmala UI",sans-serif}
+header{background:linear-gradient(120deg,var(--green),#2b6652);color:white;padding:30px 18px 25px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:0 0 8px}header p{margin:0;color:#e2eee7}
+.credit{font-size:13px;color:#d7e6dd;margin-top:12px}
+main{padding:22px 0 50px}.notice{background:#fff7e6;border:1px solid #ead8ad;padding:13px 15px;border-radius:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 12px #173b3208}
+.panel h2{font-size:20px;margin:0 0 12px;color:var(--green)}
+label{display:block;font-weight:650;font-size:14px;margin:11px 0 5px}
+input,select,button{font:inherit}input,select{width:100%;padding:11px 12px;border:1px solid #cbd6ce;border-radius:9px;background:white;color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:pointer;margin-top:14px}
+button:hover{background:var(--green2)}button.secondary{background:#eaf1ec;color:var(--green);border:1px solid #cbd8cf}
+button:disabled{opacity:.55;cursor:wait}
+.results{margin-top:15px}.resultbox{background:#f2f7f3;border:1px solid #d6e4da;padding:14px;border-radius:12px;margin:10px 0}
+.big{font-size:24px;font-weight:800;color:var(--green)}.muted{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:14px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--green);background:#f5f8f5}
+.status{padding:9px 12px;border-radius:9px;background:#f0f2f1;margin-top:12px;font-size:14px}.error{color:var(--red);background:#fff0ee}
+.full{grid-column:1/-1}.small{font-size:13px}.tag{display:inline-block;background:#eaf1ec;color:var(--green);border-radius:30px;padding:3px 9px;font-size:12px;font-weight:700}
+footer{border-top:1px solid var(--line);padding:22px 16px;color:var(--muted);font-size:13px}
+a{color:var(--green2)}
+.language-switch{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.language-switch .lang-btn{margin:0;padding:7px 13px;border:1px solid #ffffff70;background:#ffffff16;color:#fff;border-radius:30px;font-size:14px}
+.language-switch .lang-btn.active{background:#fff;color:var(--green);border-color:#fff}
+
+@media(max-width:720px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.panel{padding:15px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 </head>
 <body>
-<main>
-<div class="lang"><button type="button" data-lang="as">অসমীয়া</button><button type="button" data-lang="en">English</button></div>
-<h1 data-k="title"></h1>
-<p class="sub" data-k="sub"></p>
-
-<div class="panel">
-  <div class="row">
-    <div class="fld" role="group" aria-labelledby="lDateSp"><span id="lDateSp" data-k="lDate"></span>
-      <div class="dsel"><select id="dd" aria-label="Day"></select><select id="dm" aria-label="Month"></select><select id="dy" aria-label="Year"></select></div></div>
-    <label><span data-k="lTime"></span><input type="time" id="t" value="12:00"></label>
-    <label><span data-k="lYear"></span><select id="y"></select></label>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <label><span data-k="lSys"></span>
-      <select id="s">
-        <option value="purnimanta" data-k="oP"></option>
-        <option value="amanta" data-k="oA"></option>
-        <option value="solar" data-k="oS"></option>
-      </select></label>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <label><span data-k="lEng"></span>
-      <select id="e">
-        <option value="ss" data-k="eB"></option>
-        <option value="modern" data-k="eM"></option>
-      </select></label>
-  </div>
-  <div class="row" style="margin-top:14px">
-    <label><span data-k="lRule"></span>
-      <select id="r">
-        <option value="aparahna" data-k="rA"></option>
-        <option value="sunrise" data-k="rS"></option>
-      </select></label>
-    <label id="srWrap" hidden><span data-k="lSr"></span><input type="time" id="sr" value="05:45"></label>
-  </div>
-  <button id="go" data-k="go"></button>
+<header><div class="wrap">
+<h1 data-i18n="title">অসমীয়া তিথি আৰু শ্ৰাদ্ধ গণক</h1>
+<p data-i18n="subtitle">Assamese Tithi, Lunar Observance & Annual Shraddha Calculator</p>
+<div class="language-switch" role="group" aria-label="Select language">
+<button type="button" class="lang-btn active" data-lang="as">অসমীয়া</button>
+<button type="button" class="lang-btn" data-lang="en">English</button>
+<button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
 </div>
-<div id="out" aria-live="polite"></div>
-<p class="credit"><span data-k="credit"></span><br><small data-k="copy"></small></p>
+<div class="credit" data-i18n="created">Created by Bidyut Kalita</div>
+</div></header>
+<main class="wrap">
+<div class="notice"><b data-i18n="noticeTitle">গণনাৰ বিষয়ে গুৰুত্বপূৰ্ণ জাননী:</b> <span data-i18n="noticeText">এই সংস্কৰণে Astronomy Engine-ৰ ভূকেন্দ্ৰীয় সূৰ্য-চন্দ্ৰৰ অৱস্থানৰ পৰা Drik-style astronomical tithi গণনা কৰে। ই এতিয়াও Borkotoki / পৰম্পৰাগত Surya-Siddhanta পঞ্জিকাৰ সৈতে সম্পূৰ্ণৰূপে মিলোৱা হোৱা নাই। শ্ৰাদ্ধৰ দিনটো পৰিয়ালৰ পঞ্জিকা আৰু পুৰোহিতৰ সৈতে নিশ্চিত কৰিব।</span></div>
+<div class="grid">
+<section class="panel">
+<h2 data-i18n="deathHeading">১. মৃত্যুৰ তিথি নিৰ্ণয়</h2>
+<p class="muted" data-i18n="deathIntro">মৃত্যুৰ তাৰিখ, সময় আৰু শ্ৰাদ্ধ কৰা ঠাইৰ স্থানাংক দিয়ক। সময় নাজানিলে ১২:০০ বজা ধৰি গণনা হ’ব।</p>
+<label data-i18n="deathDate">মৃত্যুৰ তাৰিখ</label><input id="deathDate" type="date">
+<div class="row">
+<div><label data-i18n="deathTime">মৃত্যুৰ সময়</label><input id="deathTime" type="time" value="12:00"></div>
+<div><label data-i18n="timeKnown">সময় জনা আছেনে?</label><select id="timeKnown"><option value="yes" data-i18n="yesTime">হয়, সময় দিছোঁ</option><option value="no" data-i18n="noTime">নাজানো — ১২ বজা ধৰক</option></select></div>
+</div>
+<div class="row">
+<div><label data-i18n="latitude">অক্ষাংশ (Latitude)</label><input id="lat" type="number" step="0.0001" value="26.1445"></div>
+<div><label data-i18n="longitude">দ্ৰাঘিমাংশ (Longitude)</label><input id="lon" type="number" step="0.0001" value="91.7362"></div>
+</div>
+<label data-i18n="timezone">সময় মণ্ডল</label><input id="tz" value="Asia/Kolkata" readonly>
+<button id="deathBtn" data-i18n="deathButton">মৃত্যুৰ তিথি গণনা কৰক</button>
+<div id="deathResult" class="results"></div>
+</section>
+<section class="panel">
+<h2 data-i18n="annualHeading">২. বছৰেকীয়া শ্ৰাদ্ধৰ তাৰিখ</h2>
+<p class="muted" data-i18n="annualIntro">ওপৰৰ মৃত্যুৰ তিথি গণনা কৰাৰ পিছত আগন্তুক বছৰৰ বাবে একে চন্দ্ৰ মাহ, পক্ষ আৰু তিথি Aparahna-ত পৰে নে নাই বিচাৰিব।</p>
+<label data-i18n="yearsLabel">কিমান বছৰৰ সূচী লাগে?</label><select id="years"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select>
+<button id="shraddhaBtn" disabled data-i18n="annualButton">বছৰেকীয়া শ্ৰাদ্ধৰ সূচী উলিয়াওক</button>
+<div id="shraddhaResult" class="results"></div>
+</section>
+<section class="panel">
+<h2 data-i18n="lookupHeading">৩. যিকোনো দিনৰ তিথি</h2>
+<label data-i18n="dateLabel">তাৰিখ</label><input id="lookupDate" type="date">
+<label data-i18n="timeLabel">সময়</label><input id="lookupTime" type="time" value="12:00">
+<button id="lookupBtn" data-i18n="lookupButton">তিথি চাওক</button>
+<div id="lookupResult" class="results"></div>
+</section>
+<section class="panel">
+<h2 data-i18n="festivalHeading">৪. আগন্তুক তিথি / উৎসৱ বিচাৰক</h2>
+<p class="muted" data-i18n="festivalIntro">নিৰ্বাচিত মাহ-পক্ষ-তিথি কোন কোন দিনত পৰে তাৰ আনুমানিক সূচী উলিয়াওক। দীপাৱলীৰ বাবে কাৰ্তিক কৃষ্ণ অমাৱস্যা বাছক।</p>
+<label data-i18n="monthLabel">চন্দ্ৰ মাহ</label><select id="month">
+<option value="0">চ’ত</option><option value="1">ব’হাগ</option><option value="2">জেঠ</option><option value="3">আহাৰ</option><option value="4">শাওণ</option><option value="5">ভাদ</option><option value="6">আহিন</option><option value="7" selected>কাতি</option><option value="8">আঘোণ</option><option value="9">পুহ</option><option value="10">মাঘ</option><option value="11">ফাগুন</option>
+</select>
+<div class="row"><div><label data-i18n="pakshaLabel">পক্ষ</label><select id="paksha"><option value="0" data-i18n="shukla">শুক্ল পক্ষ</option><option value="1" selected data-i18n="krishna">কৃষ্ণ পক্ষ</option></select></div>
+<div><label data-i18n="tithiLabel">তিথি</label><select id="tithi"></select></div></div>
+<label data-i18n="fromYear">কোন বছৰৰ পৰা?</label><input id="festivalYear" type="number" min="1900" max="2200">
+<label data-i18n="forYears">কিমান বছৰৰ বাবে?</label><select id="festivalYears"><option>1</option><option selected>3</option><option>5</option><option>10</option></select>
+<button id="festivalBtn" data-i18n="festivalButton">তাৰিখ বিচাৰক</button>
+<div id="festivalResult" class="results"></div>
+</section>
+<section class="panel full">
+<h2 data-i18n="methodHeading">গণনাৰ পদ্ধতি আৰু সীমাবদ্ধতা</h2>
+<ul class="small" id="methodList"></ul>
+<p class="small">প্ৰযুক্তিগত আধাৰ: <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Astronomy Engine</a>. পদ্ধতিৰ তুলনাৰ বাবে: <a href="https://oxomiacalendar.in/" target="_blank" rel="noopener">Oxomia Calendar</a>, <a href="https://assamesepanjika.com/AugustNewInterface/Home/Panjika_Calculator.html" target="_blank" rel="noopener">Assamese Panjika Calculator</a>, <a href="https://panchang.live/shraddha" target="_blank" rel="noopener">Panchang.live Shraddha method</a>.</p>
+</section>
+</div>
 </main>
-
+<footer><div class="wrap"><span data-i18n="footer">Created by Bidyut Kalita · গণনা আপোনাৰ ব্ৰাউজাৰত হয়। এই সংস্কৰণত Astronomy Engine লোড হ’বলৈ ইণ্টাৰনেটৰ প্ৰয়োজন। ধৰ্মীয় আচাৰ সম্পন্ন কৰাৰ আগতে স্থানীয় পঞ্জিকা / পুৰোহিতৰ সৈতে তাৰিখ নিশ্চিত কৰক।</span></div></footer>
 <script>
-"use strict";
-// ---------- language ----------
-const L={
- en:{title:"Tithi calculator for death anniversaries",
-  sub:"Enter the English date of death. You get the date of the same tithi, in the same Assamese lunar month, in the years ahead.",
-  lDate:"Date of death",lTime:"Time of death (IST)",lYear:"Show years from",lSys:"Month system",
-  oP:"Lunar, purnimanta (month ends on full moon)",oA:"Lunar, amanta (month ends on new moon)",oS:"Assamese solar month (Bohag to Choit)",
-  credit:"Created by Bidyut Kalita",copy:"© {Y} Bidyut Kalita. All rights reserved.",go:"Find anniversary dates",err:"Enter the date of death.",
-  line:(p,t,m)=>`${p} ${t}, ${m} month`,
-  meta:(d,a)=>`Tithi at the time of death, ${d}${a?" (in an adhik month, so the nija month is used)":""}`,
-  ann:n=>`Anniversary ${n}`,twice:y=>`Two anniversaries fall in ${y}. A lunar year is about 11 days shorter than a calendar year, so the same lunar month can come in early January and again in late December. Both dates are correct and belong to different lunar years.`,
-  lEng:"Calculation method",eB:"Borkotoki style (traditional Surya Siddhanta)",eM:"Modern astronomical (Drik style)",
-  lRule:"Which day to choose",rA:"Tithi in the afternoon (aparahna)",rS:"Tithi at sunrise",lSr:"Sunrise time (IST)",sun:"tithi at sunrise",
-  none:"No match this year",aft:"tithi at aparahna (afternoon)",fb:"tithi not present in the afternoon; check with a priest",
-  alt:d=>`the tithi also covers the afternoon of ${d}; ask your priest which day to keep`,
-  warn:"Dates are calculated with the method you chose (times in IST). They can differ by a day from a printed Assamese panjika when a tithi starts or ends near the cut-off time. For the shraddha ceremony, confirm with your family priest or panjika.",
-  months:["Choit","Bohag","Jeth","Ahar","Xaon","Bhado","Ahin","Kati","Aghon","Puh","Magh","Phagun"],
-  tithi:["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"],
-  purn:"Purnima",amav:"Amavasya",xukla:"Xukla",krishna:"Krishna"},
- as:{title:"মৃত্যুৰ বাৰ্ষিকীৰ তিথি গণনা",
-  sub:"মৃত্যুৰ ইংৰাজী তাৰিখ দিয়ক। আগন্তুক বছৰবোৰত একে অসমীয়া চন্দ্ৰ মাহৰ একে তিথিৰ তাৰিখ পাব।",
-  lDate:"মৃত্যুৰ তাৰিখ",lTime:"মৃত্যুৰ সময় (IST)",lYear:"কোন বছৰৰ পৰা দেখুৱাব",lSys:"মাহৰ ব্যৱস্থা",
-  oP:"চন্দ্ৰ মাহ, পূৰ্ণিমান্ত (পূৰ্ণিমাত মাহ শেষ)",oA:"চন্দ্ৰ মাহ, অমান্ত (অমাৱস্যাত মাহ শেষ)",oS:"অসমীয়া সৌৰ মাহ (বহাগৰ পৰা চ’তলৈ)",
-  credit:"নিৰ্মাতা: বিদ্যুৎ কলিতা",copy:"© {Y} বিদ্যুৎ কলিতা। সকলো অধিকাৰ সংৰক্ষিত।",go:"বাৰ্ষিকীৰ তাৰিখ উলিয়াওক",err:"মৃত্যুৰ তাৰিখ দিয়ক।",
-  line:(p,t,m)=>`${m} মাহ, ${p}, ${t}`,
-  meta:(d,a)=>`মৃত্যুৰ সময়ৰ তিথি, ${d}${a?" (অধিক মাহ, গতিকে নিজ মাহ লোৱা হ’ল)":""}`,
-  ann:n=>`বাৰ্ষিকী ${asNum(n)}`,twice:y=>`${y} চনত দুটা বাৰ্ষিকী পৰিছে। চন্দ্ৰ বছৰ ইংৰাজী বছৰতকৈ প্ৰায় ১১ দিন চুটি, গতিকে একে চন্দ্ৰ মাহ জানুৱাৰীৰ আৰম্ভণিতো আৰু ডিচেম্বৰৰ শেষতো পৰিব পাৰে। দুয়োটা তাৰিখ শুদ্ধ আৰু বেলেগ বেলেগ চন্দ্ৰ বছৰৰ।`,
-  lEng:"গণনাৰ পদ্ধতি",eB:"বৰকটকী ধৰণ (পৰম্পৰাগত সূৰ্য সিদ্ধান্ত)",eM:"আধুনিক জ্যোতিৰ্বিজ্ঞান (দ্ৰিক ধৰণ)",
-  lRule:"কোনটো দিন লোৱা হ’ব",rA:"আপৰাহ্ণত থকা তিথি",rS:"সূৰ্যোদয়ত থকা তিথি",lSr:"সূৰ্যোদয়ৰ সময় (IST)",sun:"সূৰ্যোদয়ত তিথি আছে",
-  none:"এই বছৰত মিল নাই",aft:"আপৰাহ্ণত তিথি আছে",fb:"আপৰাহ্ণত তিথি নাই; পুৰোহিতৰ লগত নিশ্চিত কৰক",
-  alt:d=>`তিথিটো ${d}ৰ আপৰাহ্ণতো আছে; কোনটো দিন ল’ব পুৰোহিতক সুধিব`,
-  warn:"আপুনি বাছনি কৰা পদ্ধতিৰে তাৰিখবোৰ উলিওৱা হৈছে (সময় IST)। তিথি আৰম্ভ বা শেষ হোৱা সময় আপৰাহ্ণৰ সীমাৰ ওচৰত হ’লে ছপা অসমীয়া পঞ্জিকাৰ লগত এদিনৰ পাৰ্থক্য হ’ব পাৰে। শ্ৰাদ্ধৰ বাবে নিজৰ পুৰোহিত বা পঞ্জিকাৰ লগত নিশ্চিত কৰক।",
-  months:["চ’ত","বহাগ","জেঠ","আহাৰ","শাওন","ভাদ","আহিন","কাতি","আঘোণ","পহু","মাঘ","ফাগুন"],
-  tithi:["প্ৰতিপদা","দ্বিতীয়া","তৃতীয়া","চতুৰ্থী","পঞ্চমী","ষষ্ঠী","সপ্তমী","অষ্টমী","নৱমী","দশমী","একাদশী","দ্বাদশী","ত্ৰয়োদশী","চতুৰ্দশী"],
-  purn:"পূৰ্ণিমা",amav:"অমাৱস্যা",xukla:"শুক্ল পক্ষ",krishna:"কৃষ্ণ পক্ষ"}
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const translations = {
+ as: {
+  title:'অসমীয়া তিথি আৰু শ্ৰাদ্ধ গণক', subtitle:'Assamese Tithi, Lunar Observance & Annual Shraddha Calculator', created:'Created by Bidyut Kalita',
+  noticeTitle:'গণনাৰ বিষয়ে গুৰুত্বপূৰ্ণ জাননী:', noticeText:'এই সংস্কৰণে Astronomy Engine-ৰ ভূকেন্দ্ৰীয় সূৰ্য-চন্দ্ৰৰ অৱস্থানৰ পৰা Drik-style astronomical tithi গণনা কৰে। ই এতিয়াও Borkotoki / পৰম্পৰাগত Surya-Siddhanta পঞ্জিকাৰ সৈতে সম্পূৰ্ণৰূপে মিলোৱা হোৱা নাই। শ্ৰাদ্ধৰ দিনটো পৰিয়ালৰ পঞ্জিকা আৰু পুৰোহিতৰ সৈতে নিশ্চিত কৰিব।',
+  deathHeading:'১. মৃত্যুৰ তিথি নিৰ্ণয়', deathIntro:'মৃত্যুৰ তাৰিখ, সময় আৰু শ্ৰাদ্ধ কৰা ঠাইৰ স্থানাংক দিয়ক। সময় নাজানিলে ১২:০০ বজা ধৰি গণনা হ’ব।', deathDate:'মৃত্যুৰ তাৰিখ', deathTime:'মৃত্যুৰ সময়', timeKnown:'সময় জনা আছেনে?', yesTime:'হয়, সময় দিছোঁ', noTime:'নাজানো — ১২ বজা ধৰক', latitude:'অক্ষাংশ (Latitude)', longitude:'দ্ৰাঘিমাংশ (Longitude)', timezone:'সময় মণ্ডল', deathButton:'মৃত্যুৰ তিথি গণনা কৰক',
+  annualHeading:'২. বছৰেকীয়া শ্ৰাদ্ধৰ তাৰিখ', annualIntro:'ওপৰৰ মৃত্যুৰ তিথি গণনা কৰাৰ পিছত আগন্তুক বছৰৰ বাবে একে চন্দ্ৰ মাহ, পক্ষ আৰু তিথি Aparahna-ত পৰে নে নাই বিচাৰিব।', yearsLabel:'কিমান বছৰৰ সূচী লাগে?', annualButton:'বছৰেকীয়া শ্ৰাদ্ধৰ সূচী উলিয়াওক', lookupHeading:'৩. যিকোনো দিনৰ তিথি', dateLabel:'তাৰিখ', timeLabel:'সময়', lookupButton:'তিথি চাওক', festivalHeading:'৪. আগন্তুক তিথি / উৎসৱ বিচাৰক', festivalIntro:'নিৰ্বাচিত মাহ-পক্ষ-তিথি কোন কোন দিনত পৰে তাৰ আনুমানিক সূচী উলিয়াওক। দীপাৱলীৰ বাবে কাৰ্তিক কৃষ্ণ অমাৱস্যা বাছক।', monthLabel:'চন্দ্ৰ মাহ', pakshaLabel:'পক্ষ', shukla:'শুক্ল পক্ষ', krishna:'কৃষ্ণ পক্ষ', tithiLabel:'তিথি', fromYear:'কোন বছৰৰ পৰা?', forYears:'কিমান বছৰৰ বাবে?', festivalButton:'তাৰিখ বিচাৰক', methodHeading:'গণনাৰ পদ্ধতি আৰু সীমাবদ্ধতা',
+  footer:'Created by Bidyut Kalita · গণনা আপোনাৰ ব্ৰাউজাৰত হয়। এই সংস্কৰণত Astronomy Engine লোড হ’বলৈ ইণ্টাৰনেটৰ প্ৰয়োজন। ধৰ্মীয় আচাৰ সম্পন্ন কৰাৰ আগতে স্থানীয় পঞ্জিকা / পুৰোহিতৰ সৈতে তাৰিখ নিশ্চিত কৰক.',
+  months:['চ’ত','ব’হাগ','জেঠ','আহাৰ','শাওণ','ভাদ','আহিন','কাতি','আঘোণ','পুহ','মাঘ','ফাগুন'], names:['প্ৰতিপদ','দ্বিতীয়া','তৃতীয়া','চতুৰ্থী','পঞ্চমী','ষষ্ঠী','সপ্তমী','অষ্টমী','নৱমী','দশমী','একাদশী','দ্বাদশী','ত্ৰয়োদশী','চতুৰ্দশী','পূৰ্ণিমা'],
+  errors:{date:'মৃত্যুৰ তাৰিখ বাছনি কৰক।',choose:'তাৰিখ বাছনি কৰক.',coords:'অক্ষাংশ বা দ্ৰাঘিমাংশ সঠিক নহয়।',engine:'Astronomy Engine লোড হোৱা নাই। ইণ্টাৰনেট সংযোগ পৰীক্ষা কৰি পৃষ্ঠা পুনৰ লোড কৰক।',range:'১৯০০–২২০০-ৰ ভিতৰত এটা বছৰ দিয়ক।',notFound:'এই সীমিত অনুসন্ধানত তাৰিখ পোৱা নগ’ল — পঞ্জিকাৰে যাচাই কৰক',none:'পোৱা নগ’ল',
+   annual:'প্ৰথমে মৃত্যুৰ তিথি গণনা কৰক।', rise:'এই তাৰিখ/স্থানৰ সূৰ্যোদয় বা সূৰ্যাস্ত গণনা কৰিব পৰা নগ’ল।', longitude:'অক্ষাংশ বা দ্ৰাঘিমাংশ সঠিক নহয়.'},
+  tithiStart:'তিথি আৰম্ভ',tithiEnd:'তিথি শেষ',selectedTime:'নিৰ্বাচিত সময়',monthUnknown:'চন্দ্ৰ মাহ নিৰ্ণয় কৰিব পৰা নগ’ল',
+  paksha0:'শুক্ল পক্ষ',paksha1:'কৃষ্ণ পক্ষ',purnima:'পূৰ্ণিমা',amavasya:'অমাৱস্যা',
+  deathNote:'এই তিথিটোৱেই মৃত্যুৰ মুহূৰ্তত চলি থকা তিথি। বাৰ্ষিক শ্ৰাদ্ধৰ দিন নিৰ্ণয়ত Aparahna-ৰ নিয়ম পৃথককৈ প্ৰয়োগ কৰা হ’ব।',
+  annualStatus:'একেই চন্দ্ৰ মাহ, পক্ষ আৰু তিথি Aparahna-ৰ মধ্যবিন্দুত থকাৰ ভিত্তিত সম্ভাব্য দিন।', festivalStatus:'নিৰ্বাচিত মাহ-পক্ষ-তিথি Aparahna-ৰ মধ্যবিন্দুত থকা দিনসমূহ। বিশেষ উৎসৱ-নিয়মৰ বাবে পঞ্জিকাৰে নিশ্চিত কৰক.',
+  colYear:'বছৰ',colDate:'সম্ভাব্য তাৰিখ',colTithi:'মৃত্যু তিথি',colAparahna:'Aparahna পৰীক্ষাৰ সময়',colDays:'সম্ভাব্য দিন',
+  methodItems:['তিথি = সূৰ্য আৰু চন্দ্ৰৰ ভূকেন্দ্ৰীয় দ্ৰাঘিমাৰ পাৰ্থক্যৰ প্ৰতি ১২°-ত এটা তিথি। ০°-ত অমাৱস্যা, ১৮০°-ত পূৰ্ণিমা।','তিথিৰ আৰম্ভণি আৰু শেষ সময় ১ মিনিটৰ ভিতৰত binary-search refinement-ৰে বিচৰা হয়।','চন্দ্ৰ মাহৰ নাম নিৰ্ণয়ৰ বাবে আগৰ অমাৱস্যাৰ সময়ত সূৰ্যৰ sidereal ৰাশি (Lahiri-ধৰণৰ স্থিৰ ayanamsa approximation) ব্যৱহাৰ কৰা হয়। অধিকমাস/ক্ষয়মাস আৰু অসমীয়া পঞ্জিকাৰ নিজস্ব মাহ-নিয়ম এতিয়াও সম্পূৰ্ণ যাচাই কৰা হোৱা নাই।','বছৰেকীয়া শ্ৰাদ্ধৰ বাবে একে মাহ-পক্ষ-তিথি স্থানীয় Aparahna-ৰ মধ্যবিন্দুত আছে নে নাই পৰীক্ষা কৰা হয়। কিছুমান পৰম্পৰাত ক্ষয়/বৃদ্ধি তিথি, দ্বি-তিথি, বিশেষ শ্ৰাদ্ধ-নিয়ম আৰু পঞ্জিকাভেদে সিদ্ধান্ত বেলেগ হ’ব পাৰে।','এই সংস্কৰণে অসমীয়া সৌৰ তাৰিখ, ভাস্কৰাব্দ, সম্পূৰ্ণ সূৰ্যোদয়-ভিত্তিক পঞ্জিকা, নক্ষত্ৰ, যোগ, কৰণ, ৰাহুকাল বা সকলো উৎসৱৰ আঞ্চলিক নিয়মৰ পূৰ্ণ গণনা কৰা বুলি দাবী নকৰে.']
+ },
+ en: {
+  title:'Assamese Tithi & Shraddha Calculator', subtitle:'Assamese Tithi, Lunar Observance & Annual Shraddha Calculator', created:'Created by Bidyut Kalita',
+  noticeTitle:'Important calculation notice:', noticeText:'This version calculates Drik-style astronomical tithi from geocentric Sun and Moon positions using Astronomy Engine. It has not yet been fully reconciled with the Borkotoki / traditional Surya-Siddhanta Assamese panjika. Confirm the Shraddha date with your family calendar and priest.',
+  deathHeading:'1. Determine the tithi at death', deathIntro:'Enter the date, time and coordinates of the place where Shraddha will be performed. If the time is unknown, 12:00 noon will be used.', deathDate:'Date of death', deathTime:'Time of death', timeKnown:'Is the time known?', yesTime:'Yes, I know the time', noTime:'Unknown — use 12:00 noon', latitude:'Latitude', longitude:'Longitude', timezone:'Time zone', deathButton:'Calculate tithi at death',
+  annualHeading:'2. Annual Shraddha dates', annualIntro:'After calculating the tithi at death, search upcoming years for the same lunar month, paksha and tithi at Aparahna.', yearsLabel:'How many years?', annualButton:'Find annual Shraddha dates', lookupHeading:'3. Tithi on any date', dateLabel:'Date', timeLabel:'Time', lookupButton:'Show tithi', festivalHeading:'4. Find upcoming tithi / festival dates', festivalIntro:'Find approximate dates when a selected lunar month, paksha and tithi occur. For Diwali, select Kartik Krishna Amavasya.', monthLabel:'Lunar month', pakshaLabel:'Paksha', shukla:'Shukla Paksha', krishna:'Krishna Paksha', tithiLabel:'Tithi', fromYear:'Starting year', forYears:'Number of years', festivalButton:'Find dates', methodHeading:'Calculation method and limitations',
+  footer:'Created by Bidyut Kalita · Calculations run in your browser. This version requires an internet connection to load Astronomy Engine. Confirm dates with a local panjika / priest before performing religious observances.',
+  months:['Chaitra','Bohag','Jeth','Ahar','Shraavan','Bhadra','Ahin','Kati','Aghon','Puh','Magh','Phagun'], names:['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi','Purnima'],
+  errors:{date:'Select the date of death.',choose:'Select a date.',coords:'Latitude or longitude is invalid.',engine:'Astronomy Engine did not load. Check your internet connection and reload the page.',range:'Enter a year between 1900 and 2200.',notFound:'No date found in this limited search — please verify with a panjika.',none:'Not found',annual:'Calculate the tithi at death first.',rise:'Sunrise or sunset could not be calculated for this date/location.',longitude:'Latitude or longitude is invalid.'},
+  tithiStart:'Tithi begins',tithiEnd:'Tithi ends',selectedTime:'Selected time',monthUnknown:'Lunar month could not be determined',paksha0:'Shukla Paksha',paksha1:'Krishna Paksha',purnima:'Purnima',amavasya:'Amavasya',
+  deathNote:'This is the tithi active at the moment of death. Aparahna rules will be applied separately when finding the annual Shraddha date.', annualStatus:'Possible dates based on the same lunar month, paksha and tithi at the Aparahna midpoint.', festivalStatus:'Dates on which the selected month, paksha and tithi occur at the Aparahna midpoint. Confirm special festival rules with a panjika.',
+  colYear:'Year',colDate:'Possible date',colTithi:'Tithi at death',colAparahna:'Aparahna check time',colDays:'Possible dates',
+  methodItems:['A tithi is each 12° interval in the geocentric longitude difference between the Sun and Moon. Amavasya is at 0° and Purnima at 180°.','Tithi start and end times are refined with binary search to within about one minute.','The Sun’s sidereal sign at the preceding new moon is used to assign the lunar month (Lahiri-like fixed ayanamsa approximation). Adhika/kshaya months and Assamese calendar month rules have not been fully verified.','For annual Shraddha, the calculation checks whether the same month, paksha and tithi occur at the local Aparahna midpoint. Traditions may differ for omitted/repeated tithis and special Shraddha rules.','This version does not claim full calculation of Assamese solar dates, Bhaskarabda, a complete sunrise-based calendar, nakshatra, yoga, karana, Rahu kaal or every regional festival rule.']
+ },
+ hi: {
+  title:'असमिया तिथि एवं श्राद्ध कैलकुलेटर', subtitle:'असमिया तिथि, चंद्र observance और वार्षिक श्राद्ध कैलकुलेटर', created:'निर्माता: बिद्युत कलिता',
+  noticeTitle:'गणना के बारे में महत्वपूर्ण सूचना:', noticeText:'यह संस्करण Astronomy Engine की सहायता से सूर्य और चंद्रमा की भूकेन्द्रीय स्थितियों के आधार पर Drik-style खगोलीय तिथि की गणना करता है। इसे अभी तक बोरकोटकी / पारंपरिक सूर्य-सिद्धांत असमिया पंचांग से पूरी तरह मिलान नहीं किया गया है। श्राद्ध की तारीख अपने पारिवारिक पंचांग और पुरोहित से सुनिश्चित करें।',
+  deathHeading:'1. मृत्यु के समय की तिथि', deathIntro:'मृत्यु की तारीख, समय और श्राद्ध के स्थान के निर्देशांक दर्ज करें। समय ज्ञात न हो तो दोपहर 12:00 बजे का उपयोग होगा।', deathDate:'मृत्यु की तारीख', deathTime:'मृत्यु का समय', timeKnown:'क्या समय ज्ञात है?', yesTime:'हाँ, समय ज्ञात है', noTime:'ज्ञात नहीं — दोपहर 12:00 बजे मानें', latitude:'अक्षांश (Latitude)', longitude:'देशांतर (Longitude)', timezone:'समय क्षेत्र', deathButton:'मृत्यु की तिथि की गणना करें',
+  annualHeading:'2. वार्षिक श्राद्ध की तारीखें', annualIntro:'मृत्यु के समय की तिथि की गणना के बाद आने वाले वर्षों में उसी चंद्र मास, पक्ष और तिथि को अपराह्न में खोजें।', yearsLabel:'कितने वर्षों की सूची चाहिए?', annualButton:'वार्षिक श्राद्ध की तारीखें खोजें', lookupHeading:'3. किसी भी दिन की तिथि', dateLabel:'तारीख', timeLabel:'समय', lookupButton:'तिथि देखें', festivalHeading:'4. आगामी तिथि / त्योहार खोजें', festivalIntro:'चुने हुए चंद्र मास, पक्ष और तिथि के संभावित दिनों की सूची प्राप्त करें। दीपावली के लिए कार्तिक कृष्ण अमावस्या चुनें।', monthLabel:'चंद्र मास', pakshaLabel:'पक्ष', shukla:'शुक्ल पक्ष', krishna:'कृष्ण पक्ष', tithiLabel:'तिथि', fromYear:'किस वर्ष से?', forYears:'कितने वर्षों के लिए?', festivalButton:'तारीखें खोजें', methodHeading:'गणना की विधि और सीमाएँ',
+  footer:'निर्माता: बिद्युत कलिता · गणना आपके ब्राउज़र में होती है। Astronomy Engine लोड करने के लिए इंटरनेट आवश्यक है। धार्मिक अनुष्ठान से पहले स्थानीय पंचांग / पुरोहित से तारीख की पुष्टि करें।',
+  months:['चैत्र','बैसाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद','आश्विन','कार्तिक','अगहन','पौष','माघ','फाल्गुन'], names:['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा'],
+  errors:{date:'मृत्यु की तारीख चुनें।',choose:'तारीख चुनें।',coords:'अक्षांश या देशांतर सही नहीं है।',engine:'Astronomy Engine लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर पृष्ठ फिर से लोड करें।',range:'1900 से 2200 के बीच का वर्ष दर्ज करें।',notFound:'इस सीमित खोज में तारीख नहीं मिली — पंचांग से जाँच करें।',none:'नहीं मिला',annual:'पहले मृत्यु के समय की तिथि की गणना करें।',rise:'इस तारीख / स्थान के लिए सूर्योदय या सूर्यास्त की गणना नहीं हो सकी।',longitude:'अक्षांश या देशांतर सही नहीं है।'},
+  tithiStart:'तिथि प्रारंभ',tithiEnd:'तिथि समाप्त',selectedTime:'चुना गया समय',monthUnknown:'चंद्र मास निर्धारित नहीं हो सका',paksha0:'शुक्ल पक्ष',paksha1:'कृष्ण पक्ष',purnima:'पूर्णिमा',amavasya:'अमावस्या',
+  deathNote:'यह मृत्यु के समय चल रही तिथि है। वार्षिक श्राद्ध की तारीख खोजते समय अपराह्न के नियम अलग से लागू होंगे।', annualStatus:'अपराह्न के मध्य समय में उसी चंद्र मास, पक्ष और तिथि के आधार पर संभावित तारीखें।', festivalStatus:'चुने हुए मास, पक्ष और तिथि के अपराह्न मध्य समय में आने वाले दिन। विशेष त्योहार नियमों के लिए पंचांग से पुष्टि करें।',
+  colYear:'वर्ष',colDate:'संभावित तारीख',colTithi:'मृत्यु की तिथि',colAparahna:'अपराह्न जाँच का समय',colDays:'संभावित दिन',
+  methodItems:['तिथि = सूर्य और चंद्रमा के भूकेन्द्रीय देशांतर के अंतर का प्रत्येक 12° भाग। 0° पर अमावस्या और 180° पर पूर्णिमा होती है।','तिथि के आरंभ और अंत का समय binary search refinement से लगभग एक मिनट की सटीकता तक खोजा जाता है।','चंद्र मास का नाम निर्धारित करने के लिए पिछली अमावस्या के समय सूर्य की sidereal राशि (Lahiri-जैसे स्थिर अयनांश का अनुमान) उपयोग किया जाता है। अधिकमास/क्षयमास और असमिया पंचांग के मास-नियमों का पूर्ण सत्यापन नहीं हुआ है।','वार्षिक श्राद्ध के लिए यह जाँचा जाता है कि वही मास, पक्ष और तिथि स्थानीय अपराह्न के मध्य समय में है या नहीं। लुप्त/वृद्धि तिथि और विशेष श्राद्ध नियमों पर परंपराओं में अंतर हो सकता है।','यह संस्करण असमिया सौर तारीख, भास्कराब्द, पूर्ण सूर्योदय-आधारित पंचांग, नक्षत्र, योग, करण, राहुकाल या सभी क्षेत्रीय त्योहार नियमों की पूर्ण गणना का दावा नहीं करता।']
+ }
 };
-const AS_DAYS=["দেওবাৰ","সোমবাৰ","মঙলবাৰ","বুধবাৰ","বৃহস্পতিবাৰ","শুক্ৰবাৰ","শনিবাৰ"];
-const AS_MON=["জানুৱাৰী","ফেব্ৰুৱাৰী","মাৰ্চ","এপ্ৰিল","মে’","জুন","জুলাই","আগষ্ট","ছেপ্টেম্বৰ","অক্টোবৰ","নৱেম্বৰ","ডিচেম্বৰ"];
-const asNum = n => String(n).replace(/\d/g,c=>"০১২৩৪৫৬৭৮৯"[c]);
-let lang="as"; try{ lang=localStorage.getItem("lang")||"as"; }catch(e){}
-const tx = () => L[lang];
-
-const rad = Math.PI/180, mod = (a,n)=>((a%n)+n)%n;
-const IST = 5.5/24;
-const MONTHS = ["Choit","Bohag","Jeth","Ahar","Xaon","Bhado","Ahin","Kati","Aghon","Puh","Magh","Phagun"];
-const TITHI = ["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"];
-
-// Julian day <-> IST wall clock
-const toJD = (y,m,d,hh=0,mm=0)=> Date.UTC(y,m-1,d,hh,mm)/864e5 + 2440587.5 - IST;
-const fromJD = jd => new Date((jd+IST-2440587.5)*864e5); // read with getUTC* for IST fields
-
-function sunLon(jd){ // tropical, ~0.01 deg
-  const T=(jd-2451545)/36525;
-  const L0=280.46646+36000.76983*T, M=(357.52911+35999.05029*T)*rad;
-  const C=(1.914602-0.004817*T)*Math.sin(M)+0.019993*Math.sin(2*M)+0.000289*Math.sin(3*M);
-  return mod(L0+C,360);
+let currentLang = localStorage.getItem('tithiCalculatorLanguage') || 'as';
+const tr = key => translations[currentLang][key] ?? translations.as[key] ?? key;
+const locale = () => currentLang==='as'?'as-IN':currentLang==='hi'?'hi-IN':'en-IN';
+function applyLanguage(lang){
+ currentLang = translations[lang] ? lang : 'as';
+ try{localStorage.setItem('tithiCalculatorLanguage',currentLang);}catch(e){}
+ document.documentElement.lang=currentLang;
+ document.title = currentLang==='as' ? 'অসমীয়া তিথি আৰু শ্ৰাদ্ধ গণক | Assamese Tithi Calculator' : currentLang==='hi' ? 'असमिया तिथि एवं श्राद्ध कैलकुलेटर' : 'Assamese Tithi & Shraddha Calculator';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{const v=tr(el.dataset.i18n);if(typeof v==='string')el.textContent=v;});
+ document.querySelectorAll('.lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===currentLang);b.setAttribute('aria-pressed',b.dataset.lang===currentLang?'true':'false');});
+ if(typeof renderLanguageDependentOptions==='function')renderLanguageDependentOptions();
+ if(typeof refreshTithiOptions==='function')refreshTithiOptions();
+ if(typeof names!=='undefined'){};
+ if(typeof deathData!=='undefined' && deathData){try{calcDeath();calcShraddha();}catch(e){}}
+ if($('lookupResult')?.innerHTML){try{calcLookup();}catch(e){}}
+ if($('festivalResult')?.innerHTML){try{calcFestival();}catch(e){}}
 }
-function moonLon(jd){ // tropical, ~0.1 deg (Meeus ch.47, main terms)
-  const T=(jd-2451545)/36525;
-  const L=218.3164477+481267.88123421*T, D=(297.8501921+445267.1114034*T)*rad,
-        M=(357.5291092+35999.0502909*T)*rad, Mp=(134.9633964+477198.8675055*T)*rad,
-        F=(93.272095+483202.0175233*T)*rad, s=Math.sin;
-  return mod(L+6.288774*s(Mp)+1.274027*s(2*D-Mp)+0.658314*s(2*D)+0.213618*s(2*Mp)-0.185116*s(M)
-    -0.114332*s(2*F)+0.058793*s(2*D-2*Mp)+0.057066*s(2*D-M-Mp)+0.053322*s(2*D+Mp)+0.045758*s(2*D-M)
-    -0.040923*s(M-Mp)-0.03472*s(D)-0.030383*s(M+Mp),360);
+document.addEventListener('click',e=>{const b=e.target.closest('.lang-btn');if(b)applyLanguage(b.dataset.lang);});
+const names = translations[currentLang].names;
+const months = translations[currentLang].months;
+function currentNames(){return translations[currentLang].names;}
+function currentMonths(){return translations[currentLang].months;}
+function renderLanguageDependentOptions(){
+ const m=$('month'); if(m){const selected=m.value; m.innerHTML=currentMonths().map((name,i)=>`<option value="${i}">${name}</option>`).join('');m.value=selected;}
 }
-// ---------- Borkotoki style: traditional Surya Siddhanta calculation ----------
-// Mean motions are the Surya Siddhanta's (revolutions per 1,577,917,828-day yuga). The Moon's apogee phase (88.5 deg)
-// and a 0.36 h clock shift were fitted to the tithi times printed in the Borkotoki Dewal Panjika (Xaon 1426, July-Aug 2019);
-// the fit then predicted 8 other days of that page, not used in the fit, to within 4-7 minutes.
-const SS={Y:1577917828,RS:4320000,RM:57753336,RA:488203,UJJ:75.7684/360,PHI:88.5,SHIFT:0.36/24,SUNAPOG:77.2833};
-const frac = x => x-Math.floor(x);
-function ssLon(jd){ // sidereal true longitudes of Sun and Moon
-  const ahar=jd-SS.SHIFT+SS.UJJ-588465.5;
-  const ms=360*frac(ahar*SS.RS/SS.Y), mm=360*frac(ahar*SS.RM/SS.Y), ma=360*frac(ahar*SS.RA/SS.Y)+SS.PHI;
-  const sa=(ms-SS.SUNAPOG)*rad, mo=(mm-ma)*rad;
-  const rS=14-(20/60)*Math.abs(Math.sin(sa)), rM=32-(24/60)*Math.abs(Math.sin(mo));
-  return {sun:mod(ms-Math.asin(rS/360*Math.sin(sa))/rad,360), moon:mod(mm-Math.asin(rM/360*Math.sin(mo))/rad,360)};
+const rashiToMonth=[1,2,3,4,5,6,7,8,9,10,11,0]; // sidereal Sun sign at new moon -> lunar month
+let deathData=null;
+const pad=n=>String(n).padStart(2,'0');
+const dateStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const format=d=>new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(d);
+function localDateTime(date,time){
+ const [y,m,day]=date.split('-').map(Number),[hh,mm]=time.split(':').map(Number);
+ return new Date(Date.UTC(y,m-1,day,hh-5,mm-30));
 }
-let engine="ss"; // "ss" = Borkotoki style, "modern" = modern astronomical
-const elongM = jd => mod(moonLon(jd)-sunLon(jd),360);
-const elong = jd => { if(engine==="ss"){const l=ssLon(jd);return mod(l.moon-l.sun,360);} return elongM(jd); };
-const ayan = jd => 23.857 + 0.013972*((jd-2451545)/365.25); // Lahiri
-const sidSun = jd => engine==="ss" ? ssLon(jd).sun : mod(sunLon(jd)-ayan(jd),360);
-
-function tithiAt(jd){ return Math.floor(elong(jd)/12)+1; } // 1..30
-
-function newMoonNear(jd){
-  for(let i=0;i<6;i++){ let e=elong(jd); if(e>180)e-=360; jd-=e/12.19; }
-  return jd;
+function assertEngine(){if(!window.Astronomy)throw new Error(tr('errors').engine);}
+function elongation(d){
+ const sun=Astronomy.SunPosition(d).elon;
+ const moon=Astronomy.EclipticGeoMoon(d).lon;
+ return ((moon-sun)%360+360)%360;
 }
-// Amanta lunar month containing jd; adhik if no sankranti inside it
-function lunarMonth(jd){
-  const nm1 = newMoonNear(jd - elong(jd)/12.19);
-  const nm2 = newMoonNear(nm1+29.5);
-  const r1=Math.floor(sidSun(nm1)/30), r2=Math.floor(sidSun(nm2)/30);
-  return {month:(r1+1)%12, adhik:r1===r2};
+function tithiAt(d){return Math.floor(elongation(d)/12)%30;}
+function tithiLabel(n){
+ if(n===14)return `${tr('paksha0')} ${tr('purnima')}`;
+ if(n===29)return `${tr('paksha1')} ${tr('amavasya')}`;
+ const ordinal=n<15?n+1:n-14;
+ return `${n<15?tr('paksha0'):tr('paksha1')} ${currentNames()[ordinal-1]}`;
 }
-// Month name under the chosen system: amanta, purnimanta, or Assamese solar (Bhaskarabda)
-function monthOf(jd,t,sys){
-  if(sys==="solar") return {m:(Math.floor(sidSun(jd)/30)+1)%12, adhik:false};
-  const lm=lunarMonth(jd);
-  return {m: sys==="purnimanta"&&t>15 ? (lm.month+1)%12 : lm.month, adhik:lm.adhik};
-}
-const label = t => t===30 ? tx().amav : t===15 ? tx().purn : tx().tithi[(t-1)%15];
-const paksha = t => t<=15 ? tx().xukla : tx().krishna;
-
-function findDates(year, tithi, month, sys, rule="aparahna", sunrise=5.75){
-  const hits=[], seen=new Set();
-  const passes=[rule==="sunrise"?[sunrise]:[14],[6,10,14,17.5]]; // chosen rule first, then fallbacks if the tithi never lands there
-  for(const hrs of passes){
-    for(let n=0;n<367;n++){
-      const base=Date.UTC(year,0,1+n);
-      const dt=new Date(base); if(dt.getUTCFullYear()!==year) break;
-      const key=dt.toISOString().slice(0,10);
-      if(seen.has(key)) continue;
-      for(const h of hrs){
-        const jd=toJD(year,dt.getUTCMonth()+1,dt.getUTCDate(),Math.floor(h),(h%1)*60);
-        if(tithiAt(jd)!==tithi) continue;
-        const lm=monthOf(jd,tithi,sys);
-        if(lm.m===month && !lm.adhik){ hits.push({date:dt,fallback:hrs!==passes[0]}); seen.add(key); break; }
-      }
-    }
-    if(hits.length) break;
+function bracketBoundary(d,targetAngle,dir){
+ const e0=elongation(d);
+ const within=e0%12;
+ const targetDelta=dir>0 ? (12-within) : -(within===0?12:within);
+ let prevTime=d.getTime(), step=3600000, lo=null, hi=null;
+ function relAt(ms){return ((elongation(new Date(ms))-e0+540)%360)-180;}
+ for(let i=0;i<48;i++){
+  const nextTime=prevTime+dir*step;
+  const rel=relAt(nextTime);
+  if(dir>0 ? rel>=targetDelta : rel<=targetDelta){
+   lo=Math.min(prevTime,nextTime); hi=Math.max(prevTime,nextTime); break;
   }
-  return hits;
+  prevTime=nextTime;
+ }
+ if(lo===null)return null;
+ for(let i=0;i<42 && hi-lo>1000;i++){
+  const mid=(lo+hi)/2, rel=relAt(mid);
+  if(dir>0 ? rel>=targetDelta : rel<=targetDelta){
+   if(dir>0)hi=mid; else lo=mid;
+  }else{
+   if(dir>0)lo=mid; else hi=mid;
+  }
+ }
+ return new Date((lo+hi)/2);
 }
-// skip second hit when the same tithi spans two consecutive days
-// when the tithi holds in the afternoon on two consecutive days, keep both: the first as the main date, the second as 'alt'
-function dedupe(h){
-  const r=[];
-  h.forEach((x,i)=>{ if(i&&(x.date-h[i-1].date)<=864e5*1.1) r[r.length-1].alt=x.date; else r.push(x); });
-  return r;
+function boundaries(d){
+ const e=elongation(d), n=Math.floor(e/12);
+ return {n,start:bracketBoundary(d,0,-1),end:bracketBoundary(d,0,1)};
 }
-
-const fmt = d => lang==="as"
-  ? `${AS_DAYS[d.getUTCDay()]}, ${asNum(d.getUTCDate())} ${AS_MON[d.getUTCMonth()]} ${asNum(d.getUTCFullYear())}`
-  : d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
-
-function run(){
-  const out=document.getElementById("out"), X=tx();
-  const ts=document.getElementById("t").value||"12:00";
-  const D=+document.getElementById("dd").value, M=+document.getElementById("dm").value, Y=+document.getElementById("dy").value;
-  const [hh,mm]=ts.split(":").map(Number);
-  const jd=toJD(Y,M,D,hh,mm);
-  engine=document.getElementById("e").value||"ss";
-  const sys=document.getElementById("s").value, rule=document.getElementById("r").value;
-  document.getElementById("srWrap").hidden = rule!=="sunrise";
-  const [sh,sm]=(document.getElementById("sr").value||"05:45").split(":").map(Number), sunrise=sh+sm/60;
-  const t=tithiAt(jd), lm=monthOf(jd,t,sys);
-  const start=Number(document.getElementById("y").value)||new Date().getFullYear()+1;
-  let html=`<p class="tithi"><b>${X.line(paksha(t),label(t),X.months[lm.m])}</b></p>
-    <p class="meta">${X.meta(fmt(new Date(Date.UTC(Y,M-1,D))),lm.adhik)}</p>`;
-  // Count every anniversary from the death year, so each row is numbered and a lunar month
-  // that falls twice in one calendar year (early January and late December) shows as two different anniversaries.
-  const deathDay=Date.UTC(Y,M-1,D), all=[];
-  for(let y=Y;y<start+5;y++) for(const h of dedupe(findDates(y,t,lm.m,sys,rule,sunrise))) if(h.date.getTime()>deathDay) all.push(h);
-  const rows=all.map((h,i)=>({h,n:i+1})).filter(r=>r.h.date.getUTCFullYear()>=start);
-  const perYear={}; rows.forEach(r=>{const y=r.h.date.getUTCFullYear();perYear[y]=(perYear[y]||0)+1;});
-  if(!rows.length) html+=`<div class="date"><b>${lang==="as"?asNum(start):start}</b><span>${X.none}</span></div>`;
-  for(const {h,n} of rows) html+=`<div class="date"><b>${fmt(h.date)}</b><span>${X.ann(n)}<br>${h.alt?X.alt(fmt(h.alt)):h.fallback?X.fb:(rule==="sunrise"?X.sun:X.aft)}</span></div>`;
-  const dup=Object.keys(perYear).filter(y=>perYear[y]>1);
-  if(dup.length) html+=`<div class="warn">${X.twice(dup.map(y=>lang==="as"?asNum(y):y).join(", "))}</div>`;
-  html+=`<div class="warn">${X.warn}</div>`;
-  out.innerHTML=html;
+function siderealSign(d){
+ // Lahiri-like ayanamsa approximation around J2000; sufficient only for provisional month tagging.
+ const years=(d.getTime()-Date.UTC(2000,0,1,12))/86400000/365.2422;
+ const ayan=23.85675+years*0.013968;
+ return Math.floor((((Astronomy.SunPosition(d).elon-ayan)%360)+360)%360/30);
 }
-function setLang(l){
-  lang=l; try{localStorage.setItem("lang",l);}catch(e){}
-  document.documentElement.lang = l==="as" ? "as" : "en";
-  document.querySelectorAll("[data-k]").forEach(el=>{ el.textContent=tx()[el.dataset.k].replace("{Y}",lang==="as"?asNum(new Date().getFullYear()):new Date().getFullYear()); });
-  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===l));
-  document.title=tx().title;
-  if(typeof fillMonths==="function") fillMonths();
-  run();
+function precedingNewMoon(d){
+ let t=new Date(d), later=tithiAt(t);
+ for(let i=0;i<300;i++){
+  t=new Date(t.getTime()-3*3600000);
+  const earlier=tithiAt(t);
+  // Moving backward across new moon: tithi 0 -> tithi 29.
+  if(later===0 && earlier===29) return bracketBoundary(new Date(t.getTime()+3*3600000),0,-1);
+  later=earlier;
+ }
+ return null;
 }
-document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
-// ---------- dropdowns: date of death (DD-Mon-YYYY) and "show years from" ----------
-const EN_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const $=id=>document.getElementById(id), p2=n=>String(n).padStart(2,"0");
-const [ty,tm,td]=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}).split("-").map(Number);
-function fillDays(){
-  const n=new Date(Date.UTC(+$("dy").value,+$("dm").value,0)).getUTCDate(), cur=+$("dd").value||td;
-  $("dd").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${p2(i+1)}</option>`).join("");
-  $("dd").value=Math.min(cur,n);
+function lunarMonthAt(d){
+ const nm=precedingNewMoon(d);if(!nm)return null;
+ return rashiToMonth[siderealSign(nm)];
 }
-function fillMonths(){
-  const cur=$("dm").value||tm;
-  $("dm").innerHTML=(lang==="as"?AS_MON:EN_MON).map((m,i)=>`<option value="${i+1}">${m}</option>`).join("");
-  $("dm").value=cur;
+function astroDate(value){
+ if(!value)return null;
+ if(value instanceof Date)return value;
+ if(value.date instanceof Date)return value.date;
+ if(typeof value.ToDate==='function')return value.ToDate();
+ throw new Error('Astronomy Engine-ৰ সূৰ্যোদয়/সূৰ্যাস্ত সময় পঢ়িব পৰা নগ’ল।');
 }
-$("dy").innerHTML=Array.from({length:ty-1900+1},(_,i)=>ty-i).map(y=>`<option>${y}</option>`).join("");
-$("y").innerHTML=Array.from({length:2100-1950+1},(_,i)=>1950+i).map(y=>`<option>${y}</option>`).join("");
-$("dm").value=tm; $("dy").value=ty; fillMonths(); fillDays();   // default = today (IST)
-$("y").value=ty+1;
-$("dm").addEventListener("change",()=>{fillDays();run();});
-$("dy").addEventListener("change",()=>{fillDays();run();});
-$("dd").addEventListener("change",run);
-$("y").addEventListener("change",run);
-document.getElementById("s").addEventListener("change",run);
-document.getElementById("r").addEventListener("change",run);
-document.getElementById("e").addEventListener("change",run);
-document.getElementById("sr").addEventListener("change",run);
-document.getElementById("go").addEventListener("click",run);
-setLang(lang);
+function aparahnaMidpoint(day){
+ const midnight=localDateTime(day,'00:00');
+ const noon=localDateTime(day,'12:00');
+ const lat=$('lat').valueAsNumber, lon=$('lon').valueAsNumber;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)
+  throw new Error(tr('errors').coords);
+ const obs=new Astronomy.Observer(lat,lon,0);
+ const riseRaw=Astronomy.SearchRiseSet(Astronomy.Body.Sun,obs,1,new Astronomy.AstroTime(midnight),1,0);
+ const setRaw=Astronomy.SearchRiseSet(Astronomy.Body.Sun,obs,1,new Astronomy.AstroTime(noon),1,0);
+ const sunrise=astroDate(riseRaw), sunset=astroDate(setRaw);
+ if(!sunrise||!sunset||sunset<=sunrise)throw new Error(tr('errors').rise);
+ // Approximate Aparahna midpoint: 70% of daylight from sunrise.
+ return new Date(sunrise.getTime()+(sunset.getTime()-sunrise.getTime())*0.7);
+}
+function showTithi(d){
+ const e=elongation(d);
+ if(!Number.isFinite(e))throw new Error('সূৰ্য-চন্দ্ৰৰ দ্ৰাঘিমাংশ গণনা কৰিব পৰা নগ’ল।');
+ const b=boundaries(d), month=lunarMonthAt(d), n=Math.floor(e/12)%30;
+ return {n,month,paksha:n<15?tr('paksha0'):tr('paksha1'),label:tithiLabel(n),start:b.start,end:b.end};
+}
+function resultCard(d,info,extra=''){
+ return `<div class="resultbox"><div class="big">${info.label}</div><b>${info.month===null?tr('monthUnknown'):currentMonths()[info.month]}</b> · ${info.paksha}<p class="muted">${tr('selectedTime')}: ${format(d)}<br>${tr('tithiStart')}: ${info.start?format(info.start):'—'}<br>${tr('tithiEnd')}: ${info.end?format(info.end):'—'}</p>${extra}</div>`;
+}
+function errorBox(el,e){el.innerHTML=`<div class="status error">${e.message||e}</div>`;}
+function dateForYearAround(baseDate,year){
+ const m=baseDate.getMonth(),day=baseDate.getDate();
+ return new Date(year,m,Math.min(day,new Date(year,m+1,0).getDate()));
+}
+function calcDeath(){
+ assertEngine();
+ if(!$('deathDate').value)throw new Error(tr('errors').date);
+ const time=$('timeKnown').value==='no'?'12:00':$('deathTime').value;
+ const d=localDateTime($('deathDate').value,time), info=showTithi(d);
+ deathData={date:d,n:info.n,month:info.month,paksha:info.paksha,monthName:currentMonths()[info.month]};
+ $('deathResult').innerHTML=resultCard(d,info,`<p class="small">${tr('deathNote')}</p>`);
+ $('shraddhaBtn').disabled=false;
+}
+function calcShraddha(){
+ assertEngine();if(!deathData)throw new Error(tr('errors').annual);
+ const count=Number($('years').value), y0=deathData.date.getFullYear();
+ let rows=[];
+ for(let y=y0+1;y<=y0+count;y++){
+  let found=null;
+  const anchor=dateForYearAround(deathData.date,y);
+  for(let offset=-38;offset<=38;offset++){
+   const day=new Date(anchor);day.setDate(day.getDate()+offset);
+   const ds=dateStr(day);
+   const mid=aparahnaMidpoint(ds), inf=showTithi(mid);
+   if(inf.n===deathData.n && inf.month===deathData.month){found={day:ds,mid,inf};break;}
+  }
+  if(found)rows.push(`<tr><td>${y}</td><td>${new Intl.DateTimeFormat(locale(),{dateStyle:'medium'}).format(new Date(found.day+'T12:00:00'))}</td><td>${currentMonths()[deathData.month]} · ${tithiLabel(deathData.n)}</td><td>${format(found.mid)}</td></tr>`);
+  else rows.push(`<tr><td>${y}</td><td colspan="3">${tr('errors').notFound}</td></tr>`);
+ }
+ $('shraddhaResult').innerHTML=`<div class="status">${tr('annualStatus')}</div><table><thead><tr><th>${tr('colYear')}</th><th>${tr('colDate')}</th><th>${tr('colTithi')}</th><th>${tr('colAparahna')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+function calcLookup(){
+ assertEngine();if(!$('lookupDate').value)throw new Error(tr('errors').choose);
+ const d=localDateTime($('lookupDate').value,$('lookupTime').value||'12:00');
+ const info=showTithi(d);$('lookupResult').innerHTML=resultCard(d,info);
+}
+function calcFestival(){
+ assertEngine();const month=Number($('month').value),pak=Number($('paksha').value),t=Number($('tithi').value);
+ const n=pak*15+t, start=Number($('festivalYear').value), years=Number($('festivalYears').value);
+ if(!start||start<1900||start>2200)throw new Error(tr('errors').range);
+ let rows=[];
+ for(let y=start;y<start+years;y++){
+  let hits=[];
+  for(let day=new Date(y,0,1);day.getFullYear()===y;day.setDate(day.getDate()+1)){
+   const ds=dateStr(day), mid=aparahnaMidpoint(ds), inf=showTithi(mid);
+   if(inf.n===n && inf.month===month)hits.push(new Date(ds+'T12:00:00'));
+  }
+  rows.push(`<tr><td>${y}</td><td>${hits.length?hits.map(d=>new Intl.DateTimeFormat(locale(),{dateStyle:'medium'}).format(d)).join(' / '):tr('errors').none}</td></tr>`);
+ }
+ $('festivalResult').innerHTML=`<div class="status">${tr('festivalStatus')}</div><table><thead><tr><th>${tr('colYear')}</th><th>${tr('colDays')}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+function bind(id,fn,out){$(id).addEventListener('click',()=>{try{$(id).disabled=true;fn();}catch(e){errorBox($(out),e);}finally{$(id).disabled=false;}});}
+bind('deathBtn',calcDeath,'deathResult');bind('shraddhaBtn',calcShraddha,'shraddhaResult');bind('lookupBtn',calcLookup,'lookupResult');bind('festivalBtn',calcFestival,'festivalResult');
+function refreshTithiOptions(){
+ const pak=Number($('paksha').value);
+ $('tithi').innerHTML='';
+ for(let i=0;i<15;i++){
+  let op=document.createElement('option');op.value=i;
+  op.textContent=i===14?(pak===0?tr('purnima'):tr('amavasya')):currentNames()[i];
+  $('tithi').appendChild(op);
+ }
+}
+$('paksha').addEventListener('change',refreshTithiOptions);
+refreshTithiOptions();
+function renderMethodList(){ $('methodList').innerHTML=translations[currentLang].methodItems.map(x=>`<li>${x}</li>`).join(''); }
+const oldApplyLanguage=applyLanguage;
+applyLanguage=function(lang){oldApplyLanguage(lang);renderMethodList();};
+renderMethodList();
+const today=new Date();$('deathDate').value=dateStr(today);$('lookupDate').value=dateStr(today);$('festivalYear').value=today.getFullYear()+1;
+applyLanguage(currentLang);
+})();
 </script>
-</body>
-</html>
+</body></html>
